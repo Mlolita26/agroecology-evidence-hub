@@ -4,24 +4,22 @@ Every page header now uses a photograph.
 
 | Page | File | Source | Credit |
 |---|---|---|---|
-| Home | `home.jpg` | FAO | Olivier Asselin / FAO |
-| About | `about.webp` | not known | **missing** |
-| Methodology | `methodology.jpg` | not known | **missing** |
-| Get involved | `involved.jpg` | filename suggests IBP, Bolgatanga, March 2022 | **missing** |
-| Contact | `contact.jpg` | not known | **missing** |
+| Home | `home.jpg` | https://www.pexels.com/photo/a-woman-holding-plastic-bucket-12638149/ (Gambia) | Timon Cornelissen / Pexels |
+| Methodology | `methodology.jpg` | https://www.pexels.com/photo/back-view-of-a-man-on-agricultural-terraces-13775441/ (Yên Bái, Vietnam) | Braven Nguyen / Pexels |
+| Contributors | `contributors.jpg` | https://www.pexels.com/photo/woman-harvesting-coffee-beans-2166297/ | Quang Nguyen Vinh / Pexels |
+| Get involved | `involved.jpg` | https://www.pexels.com/photo/farmers-working-in-a-rice-paddy-9272061/ | Hartono Subagio / Pexels |
+| Contact | `contact.jpg` | https://www.pexels.com/photo/3266777/ (West Java, Indonesia) | Tom Fisk / Pexels |
 
-## Credits are still missing
+## All five are from Pexels (since 4 December 2026)
 
-Only the FAO image has a known photographer. The footer lists the pages one by
-one ("Home: Olivier Asselin / FAO. About, Methodology, Get involved, Contact:
-credits to follow"), which is honest but temporary. When a credit arrives, put
-it in this table and in `footer.06`: the English in `index.html`, the Spanish
-and French in `../i18n.js`. Check too that the project may publish each one:
-this repository is public.
+The Pexels licence allows free use, including modified, without asking; credit is not required but is
+given on each photograph. It does not allow selling unaltered copies or implying that the people shown
+endorse anything. Names and licence were read from each photo page on 4 Dec 2026.
 
-If a photograph cannot be cleared, delete the file and remove `data-photo` from
-that page in `index.html`. The generated artwork comes back on its own, so the
-page never breaks.
+The photographs used before were replaced because their rights could not be shown: the Methodology image
+was an Adobe Stock file (162870948, © Oulailux), the Get involved image came from the International Budget
+Partnership's website (Bolgatanga, March 2022), the Contributors image could not be traced, and the Home
+image was an FAO photograph (Olivier Asselin). Do not put them back without a licence.
 
 ## Swapping a photograph
 

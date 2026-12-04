@@ -51,8 +51,8 @@ that still works in ten years and one that quietly stops when a CDN moves.
 `docs/vendor/README.md` says where each file came from and how to update it.
 
 Each page except the map opens with a photograph, and its credit sits on the
-photograph. Only the Home photograph has a known credit so far; the others say
-"Photo credit to follow". `docs/img/README.md` says what is missing.
+photograph. All five come from Pexels, which allows free use; `docs/img/README.md`
+lists the source page and photographer of each.
 
 ## Languages
 
@@ -266,5 +266,4 @@ hand: a number someone has to remember to bump is the bug this replaces.
 ## Credits
 
 Boundaries from Natural Earth and geoBoundaries. Maps by Leaflet.
-Photographs: Home, Olivier Asselin / FAO; the others are not yet credited,
-see `docs/img/README.md`. Data CC BY 4.0. Draft, not yet citable.
+Photographs: Pexels, credited on each page; see `docs/img/README.md`. Data CC BY 4.0. Draft, not yet citable.
