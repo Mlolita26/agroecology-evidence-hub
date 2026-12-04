@@ -2,16 +2,20 @@
 
 **Live site: https://mlolita26.github.io/agroecology-evidence-hub/**
 
-The website shows what happens when farmers use agroecological practices instead
-of less agroecological ones. Every dot on the map is one field comparison from a
-published study: a place, a crop, an agroecological practice, the alternative it
-was compared with, and the effect size, lnRR. You can filter by UN region,
-country, crop, outcome, practice and what it was compared with, or from any
-table heading the way a spreadsheet does; read the summary that is written from
-whatever you picked; see the median effect by practice and outcome; choose which
-columns to show; and download the whole dataset or your selection as a
-spreadsheet. Every filter narrows the map, the heatmap, the sentence and the
-table together, so they never disagree.
+The website shows how agroecological practices perform against conventional
+practices or natural and semi-natural habitats. Every dot on the map is one
+comparison from a published study: a place, an agroecological practice, its
+comparator, one outcome and the effect size. The Explore the evidence page
+stacks a map, a summary and a table, with five filters that stay at the top:
+Location, Commodity, Agroecological practice, Comparator and Outcome. Each
+filter is a tree (continent, sub-region, country; domain, sub-domain, outcome)
+and every filter narrows the map, the summary sentence, the heatmap and the
+table together. The whole dataset or the current selection downloads as a CSV.
+
+The structure and almost every sentence follow the team's content review of
+December 2026 (`Downloads/Website_content_review_2026-11-10.pdf` on Lolita's
+machine; the decisions are in `knowledge/_meta/log/`). Change wording there
+first, then here.
 
 Under the hood it is a static site. A Python script turns the harmonised
 effect-size tables into one data file, and the browser does the rest. There is
@@ -22,7 +26,8 @@ no server and no database.
 ```
 build.py     reads the source CSVs and writes docs/data.js and docs/data.csv
 docs/        the website itself, and the folder GitHub Pages serves
-  index.html   all six pages
+  index.html   all six pages: Home, Explore the evidence, Methodology,
+               Contributors, Get involved, Contact
   styles.css   design tokens, both themes, masthead, document pages
   explore.css  toolbar, map and findings panel, heatmap, table
   app.js       routing, filtering, map, colour key, heatmap, table, CSV download
@@ -34,6 +39,7 @@ docs/        the website itself, and the folder GitHub Pages serves
   img/         hero photographs; see img/README.md
   vendor/      other people's code, fonts and map data; see vendor/README.md
 outcome_signs.csv  which way is good for each outcome, copied from the ontology
+sources.csv        reference and licence of each published synthesis, kept by hand
 tools/
   fetch_boundaries.py     downloads and trims the country region files
   fetch_outcome_signs.py  copies the Sign column out of the ontology workbook
@@ -44,16 +50,17 @@ map geometry are all in `docs/vendor/`, which is the difference between a site
 that still works in ten years and one that quietly stops when a CDN moves.
 `docs/vendor/README.md` says where each file came from and how to update it.
 
-Each page except the map opens with a photograph. Only the Home photograph has
-a known credit so far; `docs/img/README.md` says what is missing. Remove
-`data-photo` from a page header and the fallback artwork comes back: the dataset
-itself, one small cell per comparison, pink for a decrease and teal for an
-increase, the same colours as the map.
+Each page except the map opens with a photograph, and its credit sits on the
+photograph. Only the Home photograph has a known credit so far; the others say
+"Photo credit to follow". `docs/img/README.md` says what is missing.
 
 ## Languages
 
-English, Spanish and French, switched from the button at the top right. The
-choice is remembered, and a first visit follows the browser's own language.
+**English only for now.** The December 2026 review rewrote almost every
+sentence, so `KH_LANGS` in `i18n.js` lists English alone and the language
+button is hidden. Spanish and French (the old text is still in the file, unused)
+and Portuguese, which the review asks for, come back once the English is
+agreed. To switch one on, add it to `KH_LANGS` and translate the keys.
 
 English is the source text: it lives in `index.html`, tagged with `data-t` keys,
 and in the `KH_UI.en` block of `i18n.js` for the strings the script builds. The
@@ -191,60 +198,50 @@ system also works, but a local server is closer to the real thing.
 
 ## What one record is
 
-One comparison between an agroecological practice and a less agroecological
-alternative, for one outcome, at one place.
+One comparison between an agroecological practice and its comparator, for one
+outcome, in one primary study.
 
-- `practice` is always the agroecological arm and `comparator` the alternative.
-  The sources label their arms control and treatment their own way, and
-  sometimes the conventional arm is the "treatment". `build.py` turns those
-  round before computing anything: if the source's treatment carries a term
-  from `COMPARATOR_TERMS` (monoculture, conventional tillage, mineral
-  fertiliser, synthetic pesticide, no input at all, and so on) and the control
-  does not, the arms are swapped and `swapped` is true. If both arms carry one,
-  neither is agroecological, and the comparison is set aside and not published.
-  The build prints every swap and every pair set aside, so the list can be
-  checked against the data. The list follows the draft scoring rule in
-  `knowledge/control_treatment_scoring.md`; it is Andrea's to ratify.
-- A natural or semi-natural habitat is never the practice. Against farming it
-  is the comparator; against conventional farming, or another habitat, there
-  is no agroecological practice in the pair at all and it is set aside
-  (`HABITATS`). `comparatorType` says what the practice was set against: less
-  agroecological farming, a natural or semi-natural habitat, or another
-  agroecological practice. It is a filter, a column and a download field, and
-  the summary sentence names it, so a comparison with a forest is never pooled
-  silently with one against monoculture.
-- `esType` is the effect size the ontology assigns to the outcome, as the
-  source recorded it: log response ratio or standardised mean difference. The
-  site computes lnRR for every row regardless; SMD is not computed here yet,
-  and the column exists so nobody mistakes one for the other.
-- `pillar` and `subPillar` are the two levels of the outcome ontology above the
-  indicator; `group` is the organism counted, for biodiversity outcomes.
-  Together they are how the heatmap groups and names its columns.
-- `lnRR` is `ln(T/C)` with T the agroecological arm, exactly as computed from
-  the two means. `direction` says which way is good for that outcome: +1 where
-  higher is better (yield, income, richness), -1 where lower is (costs,
-  erosion, pests, weeds), 0 where nobody has said. It comes from the `Sign`
-  column of the ontology's `01_outcomes` sheet, copied into `outcome_signs.csv`
-  by `tools/fetch_outcome_signs.py`, plus two things written in `build.py`:
-  the obvious reading of the four sub-indicators the ontology leaves blank
-  (`SIGN_FIXES`), and a rule for Abundance, which the ontology marks "higher
-  is better" although more weeds or pests is worse (`BAD_ORGANISMS`). Both
-  belong in the workbook eventually.
-- `yi` is `lnRR × direction`: the effect size the analysis uses, turned so
-  that positive always means the agroecological arm did better. It is what the
-  map, the heatmap and the summary sentence show. `se` is its standard error
-  and `vi` its variance, the names R's `metafor` uses; both are empty where
-  the source reported no usable dispersion, which is most of Paut. `yi` is
-  empty where `direction` is 0, and those points are grey.
-- `value` is the percentage change of T against C. It is in the download as a
-  reading aid and shown nowhere on the site.
-- `KH_COLUMNS` in `data.js` is the column order of `data.csv` and of the
-  download button; `app.js` reads it rather than keeping its own list.
-- Rows are dropped when they have no coordinates, no positive control mean, or
-  no practice contrast.
+- `practice` is always the agroecological arm and `comparator` the other. The
+  sources label their arms their own way; `build.py` turns a pair round when
+  only the source's treatment carries a term from `COMPARATOR_TERMS`, sets it
+  aside when both arms do, and prints every swap and every pair set aside. The
+  list follows the draft rule in `knowledge/control_treatment_scoring.md`; it
+  is Andrea's to ratify. Since the November 2026 re-export the sources arrive
+  already oriented, so the build swaps nothing; the rule stays as a guard.
+- `comparatorType` is "Conventional practice" or "Natural or semi-natural
+  habitat" (`HABITATS`). A habitat is never the practice.
+- `practiceFamily` and `practiceType` place the practice in the filter tree
+  (`PRACTICE_TREE` in `build.py`, from the theme the contrast was found in).
+- `continent` and `region` (UN sub-region) come from `REGIONS`.
+- `practiceCommodity` and `comparatorCommodity` are everything grown or kept
+  on each arm. `crops` lists them all and `commodityGroups` gives the food
+  group of each, in the same order; `learn_groups()` works the groups out from
+  the rows, with `CROP_GROUP_FIXES` for crops only ever seen in mixtures.
+- `domain` and `subDomain` are the source's `out_domain` and `out_subdomain`:
+  Agronomic, Economic, Environmental, Social. `outcome` is the indicator and
+  `outcomeDetail` the specific measure.
+- `measuredOn` is the organism group for biodiversity. For everything else the
+  source has no such column, so it is the crops the two arms share: bean yield
+  in a maize and bean intercrop against sole bean was measured on bean.
+- `lnRR` is `ln(T/C)`. `direction` says which way is good (+1, -1, or 0 when
+  unknown), from the ontology's `Sign` column via `outcome_signs.csv`, plus
+  `SIGN_FIXES` and the Abundance rule (`BAD_ORGANISMS`) in `build.py`.
+- `yi` is `lnRR x direction`: the effect size the site shows, positive when
+  the practice performed better. `vi` is its variance and `se` its standard
+  error. `esType` is the effect size the ontology assigns to the outcome; the
+  site computes lnRR for every row and does not compute SMD yet.
+- The table shows 26 columns, the ones the review lists. The download has
+  more (year, site, region, families, lnRR, direction, se, percentage change),
+  so everything can be recomputed. `KH_COLUMNS` in `data.js` is that order.
+- `KH_SOURCES` in `data.js` feeds the Contributors page: counts per synthesis
+  from the records, reference and licence from `sources.csv`.
+- Rows are dropped when they have no coordinates, no positive comparator mean,
+  or no practice contrast.
 
-Statistics on the site are medians of lnRR across comparisons, labelled as
-such. They describe the selection; they are not a pooled meta-analytic estimate.
+The summary shows the median `yi` per practice, comparator and sub-domain,
+with k, the number of comparisons. It describes the selection; it is not a
+meta-analysis. The sentence above it names the best and the worst cell among
+those with at least 5 comparisons (`MIN_K` in `app.js`).
 
 ## Scope
 
@@ -269,5 +266,5 @@ hand: a number someone has to remember to bump is the bug this replaces.
 ## Credits
 
 Boundaries from Natural Earth and geoBoundaries. Maps by Leaflet.
-Photographs: Home, Olivier Asselin / FAO; the other four are not yet credited,
+Photographs: Home, Olivier Asselin / FAO; the others are not yet credited,
 see `docs/img/README.md`. Data CC BY 4.0. Draft, not yet citable.

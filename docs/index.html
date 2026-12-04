@@ -4,29 +4,29 @@
   <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width,initial-scale=1" name="viewport"/>
-    <title>Agroecology Evidence Hub</title>
+    <title>Agroecology Evidence Hub (AE-Hub)</title>
     <!-- no icon yet; an empty one stops the browser asking for favicon.ico -->
     <link href="data:," rel="icon"/>
     <!-- everything the page needs is in this repository; see vendor/README.md -->
     <link href="vendor/leaflet.css" rel="stylesheet"/>
     <link href="vendor/fonts.css" rel="stylesheet"/>
-    <link href="styles.css?v=be2773b3" rel="stylesheet"/>
-    <link href="explore.css?v=abafc466" rel="stylesheet"/>
+    <link href="styles.css?v=8496db41" rel="stylesheet"/>
+    <link href="explore.css?v=dbceb7b5" rel="stylesheet"/>
   </head>
   <body>
     <header class="masthead">
       <div class="mh-2">
         <div class="mh-2-in">
           <a class="mark" href="#home">
-            <span class="mark-t">Agroecology Evidence Hub</span>
+            <span class="mark-t">Agroecology Evidence Hub <span class="mark-s">(AE-Hub)</span></span>
           </a>
           <nav class="main" id="nav">
-            <a data-t="nav.01" href="#home">Home</a>
-            <a data-t="nav.02" href="#explore">Explore data</a>
-            <a data-t="nav.03" href="#about">About</a>
-            <a data-t="nav.04" href="#methodology">Methodology</a>
-            <a data-t="nav.05" href="#involved">Get involved</a>
-            <a data-t="nav.06" href="#contact">Contact</a>
+            <a data-t="nav.home" href="#home">Home</a>
+            <a data-t="nav.explore" href="#explore">Explore the evidence</a>
+            <a data-t="nav.method" href="#methodology">Methodology</a>
+            <a data-t="nav.contrib" href="#contributors">Contributors</a>
+            <a data-t="nav.involved" href="#involved">Get involved</a>
+            <a data-t="nav.contact" href="#contact">Contact</a>
           </nav>
           <div class="lang" id="lang">
             <button type="button" id="lang-btn"><span id="lang-now">English</span> <span class="car">▾</span></button>
@@ -42,440 +42,622 @@
         <div class="hero-in">
           <div class="hero-txt">
             <!-- the Hub's name, never translated -->
-            <p class="sitename">Agroecology Evidence Hub</p>
-            <h1 class="title" data-t="home.02">How well do agroecological practices perform, and where?</h1>
-            <p class="standfirst" data-t="home.03">We merge the data behind published field studies and show what each practice actually changes.</p>
-            <div class="hero-act">
-              <a class="btn" data-t="home.04" href="#explore">Explore data</a>
-              <a class="btn ghost" data-t="home.05" href="#methodology">How the data is built</a>
-            </div>
+            <p class="sitename">Agroecology Evidence Hub (AE-Hub)</p>
+            <h1 class="title" data-t="h.title">How well do agroecological practices perform, and where?</h1>
+            <p class="standfirst"><span data-t="h.stand1">Supporting the transition to agroecology needs solid evidence on how agroecological practices perform. The Agroecology Evidence Hub (AE-Hub) harmonises and synthesises the results of</span> <b data-n="studies">…</b> <span data-t="h.stand2">scientific studies from around the world to show where agroecological practices perform better or worse than conventional practices or natural and semi-natural habitats.</span></p>
           </div>
           <figure class="hero-art" data-photo="img/home.jpg">
             <canvas></canvas>
+            <figcaption class="credit">Photo: Olivier Asselin / FAO</figcaption>
           </figure>
-      </div>
-    </header>
-    <!-- a second, louder way into the data, for people who scroll past the header -->
-    <a class="band" href="#explore">
-      <span class="band-say" data-t="home.30">See every comparison on a map, filter by region, crop, outcome and practice, and download what you pick.</span>
-      <span class="btn" data-t="home.31">Explore the data</span>
-    </a>
-    <div class="doc solo">
-      <div class="doc-main">
-        <div class="copy">
-          <p class="open" data-t="home.13">Each record is a single control against treatment comparison for one outcome: a place, a crop, a practice, and the measured difference. Filter the records, read them on the map, and download the selection.</p>
-          <p data-t="home.19">The Hub is global in scope. Which countries appear today depends on which syntheses have been harmonised so far, not on any geographic limit.</p>
         </div>
-        <div class="doc-sec">
-          <span class="lbl" data-t="home.14">Homepage text</span>
-          <div class="stub">
-            <b data-t="home.15">To be filled</b>
-            <span data-t="home.16">Framing paragraph, headline findings and featured figures are still to be decided.</span>
+      </header>
+      <a class="band" href="#explore">
+        <span class="band-say" data-t="h.band">See every comparison on a map, filter by location, commodity, agroecological practice, comparator and outcome, and download what you pick.</span>
+        <span class="btn" data-t="h.bandbtn">Explore the evidence</span>
+      </a>
+      <div class="doc solo">
+        <div class="doc-main">
+          <div class="copy wide">
+            <h2 data-t="h.s1">What are agroecological practices?</h2>
+            <p data-t="h.s1p">Agroecological practices are ways of managing a farm that make use of biodiversity and natural processes such as nutrient cycling, biological nitrogen fixation, natural pest control and pollination. They range from using inputs more efficiently, to replacing synthetic inputs with organic or biological ones, to redesigning the whole farming system so that crops, trees and animals share the same land and benefit each other. Common examples are intercropping, crop rotation, agroforestry, cover crops, silvopasture and compost application.</p>
+
+            <h2 data-t="h.s2">What does the AE-Hub do?</h2>
+            <p data-t="h.s2p1">Evidence on how agroecological practices perform is spread across many syntheses, each built in its own way. The AE-Hub brings it together in one place, with one common dataset structure and shared ontologies, so that anyone can see what the evidence shows for a given practice, outcome or location, and every new synthesis adds to the same dataset instead of starting from zero.</p>
+            <p data-t="h.s2p2">It is a living dataset, updated as new studies are added.</p>
+            <p data-t="h.s2p3">Its scope is global, with no restriction on publication year or region. Primary studies in four languages are included.</p>
+
+            <h2 data-t="h.s3">What will you find?</h2>
+            <p data-t="h.s3p1">Each comparison contrasts an agroecological practice with a conventional practice or a natural or semi-natural habitat, for one outcome in one study. The outcomes cover four domains.</p>
+            <div class="cards">
+              <div class="card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8M12 8c0-3 2-5 5-5 0 3-2 5-5 5zM12 8C12 5 10 3 7 3c0 3 2 5 5 5zM12 14c0-3 2-5 5-5 0 3-2 5-5 5zM12 14c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg>
+                <b data-t="h.d1">Agronomic</b>
+                <span data-t="h.d1p">Animal productivity, animal health and survival, crop loss, crop yield and yield stability.</span>
+              </div>
+              <div class="card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.5-1-1.600-1.700-3-1.700-1.800 0-3 1-3 2.300 0 3 6 1.400 6 4.400 0 1.300-1.200 2.300-3 2.300-1.400 0-2.500-.7-3-1.700M12 5.500v13"/></svg>
+                <b data-t="h.d2">Economic</b>
+                <span data-t="h.d2p">Income, costs and profitability.</span>
+              </div>
+              <div class="card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19c2-5 6-8 10-9"/></svg>
+                <b data-t="h.d3">Environmental</b>
+                <span data-t="h.d3p">Biodiversity, carbon stocks, greenhouse gas emissions, resource use efficiency and soil quality.</span>
+              </div>
+              <div class="card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M2.500 20c0-3.500 2.500-6 5.500-6s5.500 2.500 5.500 6M14.500 14.500c.8-.3 1.600-.5 2.500-.5 2.500 0 4.500 2 4.500 5"/></svg>
+                <b data-t="h.d4">Social</b>
+                <span data-t="h.d4p">Gender equity, labour and nutrition.</span>
+              </div>
+            </div>
+            <p data-t="h.s3p2">Every comparison is mapped to its location, so you can see where the evidence comes from. You can filter the comparisons by location, commodity, agroecological practice, comparator and outcome.</p>
+
+            <h2 data-t="h.s4">Who is it for?</h2>
+            <p data-t="h.s4p1"><strong>Researchers</strong> can use the harmonised dataset for systematic reviews, meta-analyses and modelling.</p>
+            <p data-t="h.s4p2"><strong>Agricultural stakeholders,</strong> such as policy makers, funders, farmers and extension services, can see where agroecological practices perform better, where they perform worse, and where evidence is still missing, across locations, outcomes and farming systems.</p>
+            <p data-t="h.s4p3"><strong>The AE-Hub is already in use.</strong> The <a href="https://www.agroecologytpp.org/project/contouring-the-footprint-of-regenerative-agriculture-and-agroecology-in-africa-cfra/" target="_blank" rel="noopener">CFRA project</a> uses it to identify agroecological practices that support nutritious food production for school meal programmes in nine African countries. The <a href="https://fableconsortium.org/" target="_blank" rel="noopener">FABLE Consortium</a> uses it to model scenarios for agroecological transitions in 30 countries. Research teams at the Alliance of Bioversity International and CIAT use it for systematic syntheses and modelling.</p>
+
+            <h2 data-t="h.s5">Why are we building the AE-Hub?</h2>
+            <p data-t="h.s5p1">We are a team that works on systematic syntheses, and we know the pain of extracting data. Every new synthesis means going back to the same papers, copying the same numbers and checking them again. Months go into building a dataset, and much less time is left for analysing it.</p>
+            <p data-t="h.s5p2">We are building the AE-Hub so that this work only has to be done once. We extract and check every study systematically, following high standards, and share the result in a common structure that anyone can use and extend.</p>
+            <p data-t="h.s5p3">This is a first step. If you use our data today, we hope you will share yours tomorrow. <a href="#involved">Get involved</a></p>
           </div>
         </div>
       </div>
-    </div>
-    <div class="doc-foot"><span data-t="home.25">Draft 0.4</span><span data-t="home.26">Data CC BY 4.0</span><span data-t="home.27">Not yet citable</span></div>
-  </main>
-  <!-- ============ EXPLORE ============ -->
-  <main class="page" id="page-explore">
-    <div class="explore" id="explore-wrap">
-      <div class="toolbar">
-        <div class="dds" id="filter-groups"></div>
-        <button class="linkish" data-t="explore.01" id="clear-all">Clear all</button>
-        <!-- the counts are no longer shown; the download button and the checks still read them -->
-        <span class="tb-n" hidden><b id="m-shown">0</b> / <span id="m-total">0</span></span>
-      </div>
-      <!-- the map and the findings sit side by side, so nothing is behind a click -->
-      <div class="stage">
-        <div class="mapstage">
-          <div id="map"></div>
-          <div class="mapctl">
-            <button data-t="explore.05" id="reset-view" type="button">World view</button>
-          </div>
-          <div class="selbadge" id="sel-badge">
-            <span></span>
-            <button data-t="explore.07" id="sel-clear" type="button">Show all points</button>
-          </div>
-          <!-- colour key, always on the map whatever the view. app.js fills the
-               swatches and labels from the same breakpoints it colours with. -->
-          <div class="maplegend">
-            <span class="lbl" data-t="explore.19">Effect size (log response ratio)</span>
-            <div class="ramp" id="legend-ramp"></div>
-            <div class="ramp-lab" id="legend-lab"></div>
-            <div class="ramp-lab ratio" id="legend-ratio"></div>
-            <span class="lbl mapleg-n" data-t="explore.20">Point size is the treatment sample size</span>
-          </div>
+      <!-- Partner marks. Swap a <span> for <img src="img/logos/name.svg" alt="Name">
+           once a logo file exists; see docs/img/README.md. -->
+      <section class="partners">
+        <span class="lbl" data-t="h.dev">Developed by</span>
+        <div class="logos">
+          <a class="logo" href="https://alliancebioversityciat.org" target="_blank" rel="noopener"><span>Alliance of Bioversity International and CIAT</span></a>
+          <a class="logo" href="https://www.cgiar.org" target="_blank" rel="noopener"><span>CGIAR Multifunctional Landscapes Science Program</span></a>
         </div>
-        <aside class="findings" id="findings">
-          <div class="panel-head">
-            <span class="kicker" data-t="explore.08">What the selection shows</span>
-            <!-- shown once a click on the heatmap or the map has replaced the view -->
-            <button class="back" id="back" type="button" hidden>← <span data-t="explore.26">Back</span></button>
-          </div>
-          <p data-readout=""> </p>
+        <hr>
+        <span class="lbl" data-t="h.partner">In partnership with</span>
+        <div class="logos">
+          <a class="logo" href="https://www.cirad.fr" target="_blank" rel="noopener"><span>CIRAD</span></a>
+        </div>
+      </section>
+    </main>
+    <!-- ============ EXPLORE ============ -->
+    <main class="page" id="page-explore">
+      <div class="explore" id="explore-wrap">
+        <div class="x-head">
+          <h1 data-t="x.title">Explore the evidence</h1>
+          <p data-t="x.intro">Filter the comparisons by location, commodity, agroecological practice, comparator and outcome. The map, the summary and the table all update together.</p>
+        </div>
+        <!-- stays at the top while the page scrolls, so a filter can be changed at any moment -->
+        <div class="toolbar">
+          <div class="dds" id="filter-groups"></div>
+          <button class="linkish" data-t="x.clear" id="clear-all">Clear filters</button>
+          <!-- shown once a click on the summary or the map has replaced the view -->
+          <button class="back" id="back" type="button" hidden>← <span data-t="x.back">Back</span></button>
           <div class="chips" data-chips=""></div>
-          <div class="sum-sec">
-            <h2 data-t="explore.09">Median effect size by practice and outcome</h2>
-            <div class="chart" id="chart"></div>
-            <p class="sum-caption" data-t="explore.21">Each cell is the median effect size for that agroecological practice and that outcome; positive means the practice did better. n is the number of field comparisons in the cell: pairs of plots, not studies. It is computed from the same rows as the table below. Biodiversity cells pool the organisms counted; the column heading lists them, and the outcome filter can pick one on its own. Click a cell to keep that pair, a row or column heading to keep one of them.</p>
-            <p class="sum-note" data-t="explore.14">Pink means the agroecological practice did worse than the less agroecological alternative, teal that it did better, pale sand about the same. The effect size is the log response ratio, ln(treatment ÷ comparator), turned so that positive is always better: for costs, pests and weeds, lower is better. The scale is cut at ±1. Grey points have no effect size: the good direction is unknown, or one of the means was zero.</p>
+          <span hidden><b id="m-shown">0</b></span>
+        </div>
+        <div class="x-body">
+          <div class="x-main">
+            <!-- 1. the map -->
+            <section class="x-sec" id="sec-map">
+              <h2 data-t="x.map">Where the evidence comes from</h2>
+              <p class="x-sub" id="map-count"></p>
+              <div class="mapstage">
+                <div id="map"></div>
+                <div class="mapctl">
+                  <button data-t="x.world" id="reset-view" type="button">World view</button>
+                </div>
+                <div class="selbadge" id="sel-badge">
+                  <span></span>
+                  <button data-t="x.showall" id="sel-clear" type="button">Show all points</button>
+                </div>
+              </div>
+              <!-- colour key of the map. app.js fills the swatches and labels
+                   from the same breakpoints it colours with. -->
+              <div class="key">
+                <span class="key-t" data-t="x.keyq">Did the agroecological practice perform better or worse?</span>
+                <div class="key-bar">
+                  <div class="ramp" data-ramp=""></div>
+                  <div class="ramp-lab words" data-ramp-words=""></div>
+                  <div class="ramp-lab" data-ramp-ticks=""></div>
+                  <span class="key-n" data-t="x.keyes">Effect size</span>
+                </div>
+                <span class="key-pts"><i class="pt s"></i><i class="pt m"></i><i class="pt l"></i> <span data-t="x.keypts">Larger points have more replicates</span></span>
+              </div>
+            </section>
+            <!-- 2. the summary -->
+            <section class="x-sec" id="sec-sum">
+              <h2 data-t="x.sum">How each agroecological practice performed, by outcome</h2>
+              <p class="x-sub" data-t="x.sumsub">Median effect size across all comparisons in your selection</p>
+              <p data-readout=""> </p>
+              <div class="chart" id="chart"></div>
+              <!-- the summary's own colour key -->
+              <div class="key">
+                <span class="key-t" data-t="x.keyq">Did the agroecological practice perform better or worse?</span>
+                <div class="key-bar">
+                  <div class="ramp" data-ramp=""></div>
+                  <div class="ramp-lab words" data-ramp-words=""></div>
+                  <div class="ramp-lab" data-ramp-ticks=""></div>
+                  <span class="key-n" data-t="x.keymed">Median effect size</span>
+                </div>
+                <span class="key-pts"><b>k</b> <span data-t="x.keyk">= number of comparisons</span></span>
+                <span class="key-pts"><i class="nocell"></i> <span data-t="x.keynone">No comparisons</span></span>
+              </div>
+              <p class="sum-caption" data-t="x.sumcap">Each cell shows the median effect size for one agroecological practice, against one comparator for one outcome. Click a cell, a row or a column heading to filter. This summary helps you explore the evidence and is not a meta-analysis.</p>
+              <a class="btn ghost sm" href="#methodology/step5" data-t="x.tomethod">Methodology →</a>
+            </section>
+            <!-- 3. the table -->
+            <section class="x-sec" id="sec-table">
+              <div class="title-group">
+                <h2 data-t="x.table">All comparisons</h2>
+                <div class="dd" id="col-dd">
+                  <button type="button"><span class="dl-name" data-t="x.cols">Choose columns</span><span class="dl-val" id="col-val"></span><span class="car">▾</span></button>
+                  <div class="pop"><div class="cf-links"><button type="button" id="col-all" data-t="x.colsall">Show all columns</button></div><div class="list" id="col-list"></div></div>
+                </div>
+              </div>
+              <p class="hint tbl-hint" data-t="x.hint">Click a row to show it on the map, or click a column heading to sort the table. Rest the pointer on a heading to see what it means.</p>
+              <div class="tablewrap">
+                <table>
+                  <thead><tr id="thead-row"></tr></thead>
+                  <tbody id="tbody"></tbody>
+                </table>
+              </div>
+              <div class="tfoot">
+                <span id="t-note"></span>
+              </div>
+            </section>
+          </div>
+          <!-- stays beside the map, the summary and the table while they scroll -->
+          <aside class="x-side">
+            <div class="datacard">
+              <h3 data-t="x.about">About this data</h3>
+              <p data-t="x.aboutp">Each comparison is one outcome measured in an agroecological practice and in its comparator, in one primary study. One study can give several comparisons.</p>
+              <a class="more" href="#methodology" data-t="x.tomethod">Methodology →</a>
+              <span class="dc-lbl" data-t="x.selected">Comparisons selected</span>
+              <b class="dc-n" id="sel-count">0</b>
+              <button class="btn dl" data-dl="sel" type="button">↓ <span data-t="x.dlsel">Download your selection</span></button>
+              <button class="btn ghost dl" data-dl="all" type="button">↓ <span data-t="x.dlall">Download the complete dataset</span></button>
+              <p class="dc-note" data-t="x.csv">CSV file in English, with all columns. Free to use under CC BY 4.0.</p>
+              <a class="more" href="#methodology/columns" data-t="x.colsmean">What each column means →</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+    <!-- ============ METHODOLOGY ============ -->
+    <main class="page" id="page-methodology">
+      <header class="hero">
+        <div class="hero-in">
+          <div class="hero-txt">
+            <span class="kicker" data-t="m.kick">Methodology</span>
+            <h1 class="title" data-t="m.title">How we are building the AE-Hub</h1>
+          </div>
+          <figure class="hero-art" data-photo="img/methodology.jpg">
+            <canvas></canvas>
+            <figcaption class="credit todo">Photo credit to follow</figcaption>
+          </figure>
+        </div>
+      </header>
+      <div class="doc">
+        <div class="doc-main">
+          <div class="copy">
+            <p class="open" data-t="m.open">Many syntheses have already extracted results from primary studies (the original field studies that measured how practices performed). We start from their published or shared meta-datasets. We go back to each primary study to check the data and add information or outcomes the synthesis did not cover. Then we bring everything into one common structure, using shared ontologies.</p>
+
+            <h2 id="step1"><span class="step" data-t="m.s1k">Step one</span><span data-t="m.s1">Finding the meta-datasets</span></h2>
+            <p data-t="m.s1p">We search for syntheses, such as systematic reviews and meta-analyses, that compare agroecological practices with conventional practices or natural or semi-natural habitats. We keep the ones that share a meta-dataset with the results of each primary study they included, identify those studies clearly, and report enough data to calculate effect sizes.</p>
+            <h3 data-t="m.keep">Which primary studies we keep</h3>
+            <ul>
+              <li data-t="m.keep1">Peer-reviewed field studies, in English, Spanish, French or Portuguese</li>
+              <li data-t="m.keep2">Studies that report where and when they were carried out</li>
+              <li data-t="m.keep3">Studies that clearly distinguish the agroecological practice from its comparator</li>
+              <li data-t="m.keep4">Studies that measured the outcome in the agroecological practice and in the comparator using similar methods</li>
+              <li data-t="m.keep5">Studies that report the data needed to calculate an effect size</li>
+            </ul>
+
+            <h2 id="step2"><span class="step" data-t="m.s2k">Step two</span><span data-t="m.s2">Harmonising the meta-datasets</span></h2>
+            <p data-t="m.s2p1">Each meta-dataset records and organises information differently. We first remove duplicates, because the same primary study often appears in more than one synthesis. We then harmonise every meta-dataset to follow the AE-Hub structure, and name crops, practices and outcomes with the AE-Hub ontologies.</p>
+            <p data-t="m.s2p2">When a primary study reports outcomes the synthesis did not extract, such as soil data in a synthesis that focused on yield, we extract them too, so you do not have to go back to the primary study.</p>
+            <p data-t="m.s2p3">For now this work is done by our team, and every record is checked manually.</p>
+
+            <h2 id="step3"><span class="step" data-t="m.s3k">Step three</span><span data-t="m.s3">Defining the comparisons</span></h2>
+            <p data-t="m.s3p">Each comparison is one outcome measured in an agroecological practice and in its comparator, in one primary study, at one place and in one year or season. One study can give several comparisons. For each comparison we record the mean, the variation (standard deviation) and the number of replicates for the agroecological practice and for the comparator. When a study does not report the standard deviation, we calculate it from other values the study reports, such as the standard error, or estimate it from similar studies. When it does not report the number of replicates, we also estimate it from similar studies. These values are what we need to calculate an effect size.</p>
+
+            <h2 id="step4"><span class="step" data-t="m.s4k">Step four</span><span data-t="m.s4">Calculating the effect sizes</span></h2>
+            <p data-t="m.s4p1">An effect size shows how much better or worse the agroecological practice performed than its comparator. Depending on the outcome, we use the log response ratio (lnRR) or the standardised mean difference (SMD). An effect size of 0 means no difference. A positive effect size means the agroecological practice performed better, and a negative one means it performed worse. For outcomes where less is better, such as costs or pest damage, we reverse the sign so that positive always means better.</p>
+            <p data-t="m.s4p2">Each comparison also includes the variance of its effect size, which tells you how precise it is. The download includes the original means, standard deviations and numbers of replicates, so you can recalculate every effect size yourself.</p>
+
+            <h2 id="step5"><span class="step" data-t="m.s5k">Step five</span><span data-t="m.s5">Synthesising the evidence</span></h2>
+            <p data-t="m.s5p">In <a href="#explore">Explore the evidence</a>, we summarise the evidence with the median effect size, the middle value of the effect sizes of the comparisons in each cell of the summary. The median shows the typical result for an agroecological practice, compared with one comparator, for one outcome, and k shows how many comparisons it is based on. It is a quick way to explore the evidence. It is not a meta-analysis, which gives more weight to more precise comparisons and takes into account that several comparisons can come from the same study. We are carrying out these meta-analyses and will publish the results in scientific papers.</p>
+
+            <h2 id="step6"><span class="step" data-t="m.s6k">Step six</span><span data-t="m.s6">Adding new evidence</span></h2>
+            <p data-t="m.s6p">The AE-Hub is a living dataset. We keep adding new meta-datasets and primary studies, including those shared by other teams, and each one goes through the same steps.</p>
+
+            <h2 data-t="m.std">Making the AE-Hub transparent and reusable</h2>
+            <ul>
+              <li data-t="m.std1">We follow <a href="https://www.roses-reporting.com/" target="_blank" rel="noopener">ROSES</a>, the reporting standard for systematic evidence syntheses in environmental research, to record how we search for and select the studies and extract their data.</li>
+              <li data-t="m.std2">We decide which evidence to include in the AE-Hub by defining its population, intervention, comparator, outcome and context (<a href="#methodology/picoc">PICOC components</a>).</li>
+              <li data-t="m.std3">We share the data following the <a href="https://www.go-fair.org/fair-principles/" target="_blank" rel="noopener">FAIR</a> principles, so that it is findable, accessible, interoperable and reusable. Its metadata follow the <a href="https://schema.datacite.org/" target="_blank" rel="noopener">DataCite</a> standards.</li>
+              <li data-t="m.std4">Every new release has its own version number and a detailed list of what changed since the previous version.</li>
+            </ul>
+
+            <h2 data-t="m.lim">What to keep in mind when using the AE-Hub</h2>
+            <ul>
+              <li data-t="m.lim1">The AE-Hub covers the primary studies added so far, not all published research. For now, we are prioritising primary studies from the Global South. Studies from other regions will follow.</li>
+              <li data-t="m.lim2">Studies with significant results are more likely to be published. We have not analysed the effect of this publication bias.</li>
+              <li data-t="m.lim3">Many studies come from a few long-running research stations.</li>
+              <li data-t="m.lim4">Some standard deviations and numbers of replicates are estimated, because not every study reports them. When they cannot be estimated, the effect size or its variance is left empty.</li>
+              <li data-t="m.lim5">In some comparisons, both the practice and its comparator include agroecological elements, so check the comparator before combining comparisons.</li>
+              <li data-t="m.lim6">The AE-Hub shows what studies found, not what will work on a particular farm. Results depend on soil, climate, season and management.</li>
+            </ul>
+          </div>
+        </div>
+        <aside class="doc-rail">
+          <div class="doc-sec" id="picoc">
+            <span class="lbl" data-t="m.picoc">Scope of the AE-Hub (PICOC components)</span>
+            <dl class="picoc">
+              <dt data-t="m.pk">Population</dt><dd data-t="m.pv">Agricultural landscapes, including farms with crops, trees or animals, anywhere in the world</dd>
+              <dt data-t="m.ik">Intervention</dt><dd data-t="m.iv">Agroecological practices</dd>
+              <dt data-t="m.ck">Comparator</dt><dd data-t="m.cv">Conventional practices, or natural and semi-natural habitats</dd>
+              <dt data-t="m.ok">Outcome</dt><dd data-t="m.ov">Agronomic, economic, environmental and social outcomes</dd>
+              <dt data-t="m.xk">Context</dt><dd data-t="m.xv">Field studies from any year, published in peer-reviewed journals in English, Spanish, French or Portuguese</dd>
+            </dl>
+          </div>
+          <div class="doc-sec" id="datafiles">
+            <span class="lbl" data-t="m.data">Data, template and ontologies</span>
+            <div class="datalinks">
+              <button class="btn dl" data-dl="all" type="button">↓ <span data-t="x.dlall">Download the complete dataset</span></button>
+              <p data-t="x.csv">CSV file in English, with all columns. Free to use under CC BY 4.0.</p>
+              <a class="more" href="#methodology/columns" data-t="m.colsmean">What each column means →</a>
+              <p><b data-t="m.tpl">AE-Hub template</b> <span class="todo" data-t="m.soon">(file to follow)</span><br><span data-t="m.tplp">The structure to extract your data in the same way as the AE-Hub.</span></p>
+              <p><b data-t="m.onto">AE-Hub ontologies</b> <span class="todo" data-t="m.soon">(file to follow)</span><br><span data-t="m.ontop">The lists of practices, outcomes, units, crops and animals used in the AE-Hub.</span></p>
+            </div>
           </div>
         </aside>
       </div>
-      <div class="section-h">
-        <!-- the title with the column picker beside it; the downloads on the
-             right, the selection one only once a filter is set -->
-        <div class="title-group">
-          <h2 data-t="explore.15">Comparisons</h2>
-          <div class="dd" id="col-dd">
-            <button type="button"><span class="dl-name" data-t="explore.24">Columns</span><span class="dl-val" id="col-val"></span><span class="car">▾</span></button>
-            <div class="pop"><div class="cf-links"><button type="button" id="col-all" data-t="explore.25">Show all columns</button></div><div class="list" id="col-list"></div></div>
+      <!-- the same list as the headings of the table on the Explore page; app.js fills it -->
+      <div class="doc solo" id="columns">
+        <div class="doc-main">
+          <h2 class="sec-h" data-t="m.cols">What each column means</h2>
+          <table class="plain-t">
+            <thead><tr><th data-t="m.colh1">Column</th><th data-t="m.colh2">Description</th></tr></thead>
+            <tbody id="col-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <!-- ============ CONTRIBUTORS ============ -->
+    <main class="page" id="page-contributors">
+      <header class="hero">
+        <div class="hero-in">
+          <div class="hero-txt">
+            <span class="kicker" data-t="c.kick">Contributors</span>
+            <h1 class="title" data-t="c.title">The AE-Hub is built on the work of many researchers.</h1>
+          </div>
+          <figure class="hero-art" data-photo="img/about.webp">
+            <canvas></canvas>
+            <figcaption class="credit todo">Photo credit to follow</figcaption>
+          </figure>
+        </div>
+      </header>
+      <div class="doc solo">
+        <div class="doc-main">
+          <div class="copy wide">
+            <p class="open" data-t="c.open">The AE-Hub reuses data that other researchers collected and shared. Each comparison can be traced back to the primary study it comes from, and to the synthesis that led us to that study. When you use AE-Hub data, please cite both the AE-Hub and the original sources.</p>
+          </div>
+
+          <h2 class="sec-h" data-t="c.src">Source syntheses</h2>
+          <p class="sec-p" data-t="c.srcp">These systematic reviews and meta-analyses shared the primary study data that the AE-Hub harmonised.</p>
+          <div class="plain-wrap">
+            <table class="plain-t">
+              <thead><tr>
+                <th data-t="c.h.ref" title="Full reference of the synthesis.">Reference</th>
+                <th data-t="c.h.lic" title="Licence under which the synthesis shared its dataset. It sets how the data can be reused.">Licence</th>
+                <th data-t="c.h.st" title="Number of primary studies from this synthesis included in the AE-Hub.">Studies</th>
+                <th data-t="c.h.cmp" title="Number of comparisons from this synthesis included in the AE-Hub, including those the AE-Hub extracted from the primary studies.">Comparisons</th>
+              </tr></thead>
+              <tbody id="src-table"></tbody>
+            </table>
+          </div>
+
+          <h2 class="sec-h" data-t="c.prim">Primary studies</h2>
+          <p class="sec-p" data-t="c.primp">These primary studies are included in the AE-Hub. Search by author, year, title or country.</p>
+          <input class="study-search" id="study-search" type="search" placeholder="Search…"/>
+          <span class="lbl" id="study-note"></span>
+          <div class="plain-wrap tall">
+            <table class="plain-t">
+              <thead><tr>
+                <th data-t="c.h.id" title="First author and year of publication of the primary study.">Study ID</th>
+                <th data-t="c.h.ref2" title="Full reference.">Reference</th>
+                <th data-t="c.h.doi" title="Digital object identifier of the primary study.">DOI</th>
+                <th data-t="c.h.cty" title="Country where the study was carried out.">Country</th>
+                <th data-t="c.h.n" title="Number of comparisons from this study.">Comparisons</th>
+              </tr></thead>
+              <tbody id="study-table"></tbody>
+            </table>
+          </div>
+
+          <h2 class="sec-h" data-t="c.team">AE-Hub team</h2>
+          <p class="sec-p" data-t="c.teamp">These team members built and maintain the AE-Hub.</p>
+          <!-- Kept by hand. ORCID and institution are filled in as each person confirms them. -->
+          <div class="plain-wrap">
+            <table class="plain-t">
+              <thead><tr><th data-t="c.h.name">Name</th><th>ORCID</th><th data-t="c.h.inst">Institution</th><th data-t="c.h.role">Role</th></tr></thead>
+              <tbody>
+                <tr><td>Andrea Sanchez</td><td class="todo">to follow</td><td>Alliance of Bioversity International and CIAT</td><td>Project lead, data structure, data harmonisation, ontology updates, quality checks, methodology development, data analysis.</td></tr>
+                <tr><td>Lolita Muller</td><td class="todo">to follow</td><td>Alliance of Bioversity International and CIAT</td><td>Project co-lead, ontology lead, data harmonisation, website, quality checks.</td></tr>
+                <tr><td>Charlotte</td><td class="todo">to follow</td><td class="todo">to follow</td><td>Data extraction, data harmonisation, ontology update, data analysis.</td></tr>
+                <tr><td>Mario</td><td class="todo">to follow</td><td class="todo">to follow</td><td>Data extraction, data harmonisation, ontology updates.</td></tr>
+                <tr><td>Mordecai</td><td class="todo">to follow</td><td class="todo">to follow</td><td>Data extraction, data harmonisation, ontology updates.</td></tr>
+                <tr><td>Damien</td><td class="todo">to follow</td><td>CIRAD</td><td class="todo">to follow</td></tr>
+                <tr><td>Silvia Araujo de Lima</td><td class="todo">to follow</td><td class="todo">to follow</td><td class="todo">to follow</td></tr>
+                <tr><td>Sarah Jones</td><td class="todo">to follow</td><td class="todo">to follow</td><td class="todo">to follow</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="sec-h" data-t="c.gov">Governance and funding</h2>
+          <div class="copy wide">
+            <p data-t="c.gov1">The AE-Hub is led by the Alliance of Bioversity International and CIAT in partnership with CIRAD. Decisions about scope, methods and the inclusion of new data are made by the core team.</p>
+            <p data-t="c.gov2">The work is funded by <span class="todo">[funder to be confirmed]</span>, through the CGIAR Multifunctional Landscapes Science Program.</p>
+            <p data-t="c.gov3">New data is released when a new synthesis is added. Each release is checked by the team before publication, has its own version number and comes with a list of what changed.</p>
+          </div>
+
+          <h2 class="sec-h" data-t="c.pub">Publications and projects</h2>
+          <p class="sec-p" data-t="c.pubp">These publications and projects use AE-Hub data. If you have used the AE-Hub in your work, let us know and we will add it here. <a href="#involved">Get involved</a></p>
+          <div class="plain-wrap">
+            <table class="plain-t">
+              <thead><tr><th data-t="c.h.proj">Reference or project</th><th data-t="c.h.type">Type</th><th data-t="c.h.link">Link</th></tr></thead>
+              <tbody>
+                <tr><td data-t="c.cfra">CFRA project, to identify agroecological practices that support nutritious food production for school meal programmes in nine African countries</td><td data-t="c.t1">Project</td><td><a href="https://www.agroecologytpp.org/project/contouring-the-footprint-of-regenerative-agriculture-and-agroecology-in-africa-cfra/" target="_blank" rel="noopener">agroecologytpp.org</a></td></tr>
+                <tr><td data-t="c.fable">FABLE Consortium, to model scenarios for agroecological transitions in 30 countries</td><td data-t="c.t2">Consortium</td><td><a href="https://fableconsortium.org/" target="_blank" rel="noopener">fableconsortium.org</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 class="sec-h" data-t="c.cite">How to cite</h2>
+          <div class="copy wide">
+            <p data-t="c.cite1"><strong>The AE-Hub:</strong> <span class="todo">[citation and DOI to be confirmed]</span></p>
+            <p data-t="c.cite2"><strong>Source data:</strong> please also cite the syntheses and primary studies you use. Their references are listed above and included in the download.</p>
           </div>
         </div>
-        <div class="downloads">
-          <button class="btn" id="dl-all" type="button" data-t="explore.22">Download the complete dataset</button>
-          <button class="btn" id="dl-sel" type="button" hidden><span data-t="explore.23">Download this selection</span> <b id="dl-n"></b></button>
+      </div>
+    </main>
+    <!-- ============ GET INVOLVED ============ -->
+    <main class="page" id="page-involved">
+      <section class="contact wide" id="submit-hero">
+        <div class="contact-in">
+          <div class="contact-say">
+            <span class="kicker" data-t="g.kick">Get involved</span>
+            <h1 data-t="g.title">Do you have data to contribute to the AE-Hub?</h1>
+            <p class="lede" data-t="g.lede">Unshared data cannot support the transition to agroecology.</p>
+            <p data-t="g.intro">The AE-Hub grows through contributions. We are looking for meta-datasets with results from primary studies that compare an agroecological practice with a conventional practice or a natural or semi-natural habitat, for any outcome and in any country.</p>
+          </div>
         </div>
-      </div>
-      <p class="hint tbl-hint" data-t="explore.16">Click a row to find it on the map, a heading to sort</p>
-      <div class="tablewrap">
-        <table>
-          <thead><tr id="thead-row"></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <div class="tfoot">
-        <span id="t-note"></span>
-      </div>
-    </div>
-  </main>
-<!-- ============ ABOUT ============ -->
-<main class="page" id="page-about">
-  <header class="hero">
-    <div class="hero-in">
-      <div class="hero-txt">
-        <span class="kicker" data-t="about.01">About</span>
-        <h1 class="title" data-t="about.02">A living evidence hub for agroecological meta-analyses.</h1>
-      </div>
-      <figure class="hero-art" data-photo="img/about.webp">
-        <canvas></canvas>
-      </figure>
-  </div>
-</header>
-<div class="doc">
-  <div class="doc-main">
-    <div class="copy">
-      <p class="open" data-t="about.05">The Hub answers one question, and keeps answering it as new evidence arrives: how effective are agroecological farming practices at improving agronomic, economic, environmental and social outcomes, compared with non-agroecological practices or with natural and semi-natural habitats?</p>
-      <p data-t="about.06">It is developed by the Alliance of Bioversity International and CIAT within the CGIAR Multifunctional Landscapes Science Program, and is built as evidence infrastructure rather than a single study. Scope is global, with no restriction on year, language or region.</p>
-      <h2 data-t="about.07">Why it exists</h2>
-      <p data-t="about.08">The evidence base has grown quickly, but it is fragmented. Many systematic syntheses have already extracted primary study data, and those datasets then sit unused in supplementary files. The Hub brings them together so that results can be compared across sources.</p>
-      <div class="pull">Evidence already extracted once should not have to be extracted again.</div>
-      <h2 data-t="about.09">Who it is for</h2>
-      <p data-t="about.10">Researchers who need comparable results across sites and sources, and funders and policy teams who need to see where evidence is strong, thin or missing. Current downstream users include work on nutrition and environmental targeting in nine African countries, food system modelling, and European policy analysis.</p>
-      <h2 data-t="about.11">The four outcome domains</h2>
-      <ul>
-        <li data-t="about.12"><strong>Agronomic.</strong> Yield, biomass, land equivalent ratios, animal productivity.</li>
-        <li data-t="about.13"><strong>Economic.</strong> Income, profit, gross margin, cost and benefit measures.</li>
-        <li data-t="about.14"><strong>Environmental.</strong> Biodiversity, input use efficiency, greenhouse gases, soil carbon.</li>
-        <li data-t="about.15"><strong>Social.</strong> Food security and nutrition, labour, equity and inclusion, resilience.</li>
-      </ul>
-      <p data-t="about.16">Social outcomes and under represented regions are named priorities, because that is where existing syntheses are thinnest.</p>
-      <h2 data-t="about.17">What it is not</h2>
-      <p data-t="about.18">The Hub is not a recommendation engine. Effects depend on soil, rainfall, season and management, so a positive median does not mean a practice will work on a given farm. Agroecology is also a gradient rather than a binary, and source datasets rarely label their arms that way, so deciding which arm counts as agroecological is sometimes an analytical judgement rather than a fact inherited from the source.</p>
-    </div>
-  </div>
-  <aside class="doc-rail">
-    <div class="doc-sec">
-      <span class="lbl" data-t="about.32">Governance</span>
-      <div class="stub">
-        <b data-t="about.33">To be filled</b>
-        <span data-t="about.34">Steering arrangements, funding statement and release governance.</span>
-      </div>
-    </div>
-  </aside>
-</div>
-<!-- Partner marks. Swap a <span> for <img src="img/logos/name.svg" alt="Name">
-     once a logo file exists; see docs/img/README.md. -->
-<section class="partners">
-  <span class="lbl" data-t="about.19">Developed by</span>
-  <div class="logos">
-    <a class="logo" href="https://alliancebioversityciat.org" target="_blank" rel="noopener"><span>Alliance of Bioversity International &amp; CIAT</span></a>
-    <a class="logo" href="https://www.cgiar.org" target="_blank" rel="noopener"><span>CGIAR Multifunctional Landscapes</span></a>
-  </div>
-  <hr>
-  <span class="lbl" data-t="about.20">With partners</span>
-  <div class="logos">
-    <a class="logo" href="https://www.cirad.fr" target="_blank" rel="noopener"><span>CIRAD</span></a>
-  </div>
-</section>
-<div class="doc-foot"><span data-t="about.35">Reporting standard: ROSES</span><span data-t="about.36">FAIR metadata</span><span data-t="about.37">CC BY 4.0</span></div>
-</main>
-<!-- ============ METHODOLOGY ============ -->
-<main class="page" id="page-methodology">
-  <header class="hero">
-    <div class="hero-in">
-      <div class="hero-txt">
-        <span class="kicker" data-t="methodology.01">Methodology</span>
-        <h1 class="title" data-t="methodology.02">Evidence recycling, then one shared template.</h1>
-      </div>
-      <figure class="hero-art" data-photo="img/methodology.jpg">
-        <canvas></canvas>
-      </figure>
-  </div>
-</header>
-<div class="doc">
-  <div class="doc-main">
-    <div class="copy">
-      <p class="open" data-t="methodology.05">The Hub does not read the primary literature afresh. It harvests the primary study datasets that earlier meta-analyses already extracted, harmonises them into one shared template, and analyses them again, filling gaps by hand only where a source dataset was incomplete.</p>
-      <h2><span class="step" data-t="methodology.06">Step one</span>Two registries</h2>
-      <p data-t="methodology.07">Syntheses are screened and routed. The second order registry records what each synthesis concluded. The first order registry holds the individual primary studies pulled out of those syntheses, which is where the measurements live. A synthesis can feed one registry or both.</p>
-      <h2><span class="step" data-t="methodology.08">Step two</span>Harmonisation</h2>
-      <p data-t="methodology.09">Each source dataset is mapped into the shared template. Studies already fully extracted by the source are harmonised by script. Partially covered studies are topped up by hand from the original paper. Practice names, outcomes, units, crops and animals come from a controlled vocabulary rather than free text.</p>
-      <h2><span class="step" data-t="methodology.10">Step three</span>One row, one comparison</h2>
-      <p data-t="methodology.11">A row in the template is one control against treatment comparison for one outcome. Most fields come in control and treatment pairs, with study, site and outcome attributes shared. That is the unit a meta-analytic effect size needs.</p>
-      <h2><span class="step" data-t="methodology.12">Step four</span>Effect sizes</h2>
-      <p data-t="methodology.13">The analysis uses log response ratios and standardised mean differences, assigned per outcome by the vocabulary. This site shows the log response ratio, lnRR, and its standard error for every comparison, computed from the reported means, dispersion and sample sizes, which travel with each record so you can recompute anything yourself. The download also carries the plain percentage change, as a reading aid.</p>
-      <div class="pull">The log response ratio and its standard error are the numbers to use. The percentage in the download is for reading only.</div>
-      <h2 data-t="methodology.14">Standards</h2>
-      <ul>
-        <li data-t="methodology.15">Reporting follows ROSES, the standard for systematic evidence syntheses in environmental management, not PRISMA.</li>
-        <li data-t="methodology.16">Scoping uses the population, intervention, comparator, outcomes and context framework.</li>
-        <li data-t="methodology.17">Metadata follows FAIR principles, aligned to the ROSES checklist with DataCite and Dublin Core.</li>
-        <li data-t="methodology.18">The review is living: periodic re-search, re-screening and republication, each release tagged with a changelog and a persistent identifier.</li>
-      </ul>
-      <h2 data-t="methodology.19">Known limits</h2>
-      <ul>
-        <li data-t="methodology.20">Coverage reflects which syntheses have been harmonised, not the whole literature.</li>
-        <li data-t="methodology.21">Positive results are more likely to be published than null results.</li>
-        <li data-t="methodology.22">Sites cluster around long running research stations.</li>
-        <li data-t="methodology.23">Dispersion is not reported by every source, so standard errors are available for a subset of records.</li>
-        <li data-t="methodology.24">Which arm counts as agroecological is decided by a written rule, not inherited from the source. Comparisons where neither arm is agroecological are left out. Read the comparator field before pooling.</li>
-      </ul>
-    </div>
-  </div>
-  <aside class="doc-rail">
-    <div class="doc-sec">
-      <span class="lbl" data-t="methodology.25">Fields published on this site</span>
-      <table class="meta-t">
-        <tr><td data-t="methodology.26">Location</td><td data-t="methodology.27">country, UN region, site, latitude, longitude</td></tr>
-        <tr><td data-t="methodology.28">System</td><td data-t="methodology.29">crop, full crop or tree list</td></tr>
-        <tr><td data-t="methodology.30">Intervention</td><td data-t="methodology.31">agroecological practice and its detail, comparator and its detail</td></tr>
-        <tr><td data-t="methodology.32">Outcome</td><td data-t="methodology.33">pillar, sub-pillar, outcome, sub-indicator, organism group, unit</td></tr>
-        <tr><td data-t="methodology.34">Values</td><td data-t="methodology.35">control and treatment mean, SD, sample size</td></tr>
-        <tr><td data-t="methodology.36">Effect size</td><td data-t="methodology.37">effect size yi (log response ratio, positive = the practice did better), its standard error and variance vi; percentage change in the download only</td></tr>
-        <tr><td data-t="methodology.38">Provenance</td><td data-t="methodology.39">study, year, journal, DOI, source synthesis</td></tr>
-      </table>
-    </div>
-    <div class="doc-sec">
-      <span class="lbl" data-t="methodology.40">Full protocol</span>
-      <div class="stub">
-        <b data-t="methodology.41">To be filled</b>
-        <span data-t="methodology.42">Published protocol, search strategy, inclusion criteria and version history.</span>
-      </div>
-    </div>
-  </aside>
-</div>
-<div class="doc-foot"><span data-t="methodology.43">Effect sizes: lnRR and SMD</span><span data-t="methodology.44">Living review</span><span data-t="methodology.45">ROSES</span></div>
-</main>
-<!-- ============ GET INVOLVED ============ -->
-<main class="page" id="page-involved">
-  <section class="contact wide" id="submit-hero">
-    <div class="contact-in">
-      <div class="contact-say">
-        <span class="kicker" data-t="involved.01">Get involved</span>
-        <h1 data-t="involved.02">Have data that belongs in the Hub?</h1>
-        <p data-t="involved.05">The Hub grows by contribution, and the most useful contribution is a dataset that already exists. If you have pulled comparisons out of field trials, or published a synthesis with its extraction table, tell us about it below. Harmonising data that already exists adds far more evidence per hour than extracting papers one by one.</p>
-
-      </div>
-    </div>
-  </section>
-
-  <div class="submit">
-    <div class="submit-notes">
-      <div>
-        <span class="lbl" data-t="involved.06">What we can use</span>
-        <p data-t="involved.07">Any table with one row per control-versus-treatment comparison, at any stage of tidiness.</p>
-      </div>
-      <div>
-        <span class="lbl" data-t="involved.08">Before you send</span>
-        <p data-t="involved.09">Check you are allowed to share it. We cannot include data you do not have the right to pass on.</p>
-      </div>
-      <div>
-        <span class="lbl" data-t="involved.10">What happens next</span>
-        <p data-t="involved.11">We read it, tell you whether it fits, and credit you in the release that uses it.</p>
-      </div>
-    </div>
-
-    <form class="submit-form" id="submit-form">
-
-      <section class="f-sec">
-        <h2 data-t="involved.12">Tell us about you</h2>
-        <div class="f-row">
-          <label><span data-t="involved.13">Your name</span><input name="Name" required type="text"/></label>
-          <label><span data-t="involved.14">Email address</span><input name="Email" required type="email"/></label>
-        </div>
-        <label><span data-t="involved.15">Institution</span><input name="Institution" type="text"/></label>
+        <span class="credit todo">Photo credit to follow</span>
       </section>
 
-      <section class="f-sec">
-        <h2 data-t="involved.16">Tell us about the dataset</h2>
-        <label><span data-t="involved.17">Short name for the dataset</span><input name="Dataset" required type="text"/></label>
-        <label><span data-t="involved.18">What is it, in a sentence or two?</span><textarea name="Description" required rows="3"></textarea></label>
-
-        <span class="f-q" data-t="involved.19">Where does it come from?</span>
-        <div class="chips-row">
-          <label class="pick"><input name="Provenance" type="radio" value="A synthesis I published"/><b>a</b><span data-t="involved.20">A synthesis I published</span></label>
-          <label class="pick"><input name="Provenance" type="radio" value="A synthesis someone else published"/><b>b</b><span data-t="involved.21">A synthesis someone else published</span></label>
-          <label class="pick"><input name="Provenance" type="radio" value="Primary studies I ran"/><b>c</b><span data-t="involved.22">Primary studies I ran</span></label>
-          <label class="pick"><input name="Provenance" type="radio" value="A database or repository"/><b>d</b><span data-t="involved.23">A database or repository</span></label>
-          <label class="pick"><input name="Provenance" type="radio" value="Something else"/><b>e</b><span data-t="involved.24">Something else</span></label>
-        </div>
-
-        <div class="f-row">
-          <label><span data-t="involved.25">Publication DOI or citation</span><input name="Publication" type="text"/></label>
-          <label><span data-t="involved.26">Link to the data, if it is online</span><input name="Data link" type="url"/></label>
-        </div>
-
-        <label class="f-file">
-          <span data-t="involved.61">Or choose the file itself</span>
-          <input id="submit-files" multiple name="Files" type="file"/>
-        </label>
-        <p class="f-hint" data-t="involved.62">A website cannot send a file by itself. Choosing it here names it in the message, and you attach it to the email that opens. A link to the data is easier for everyone if you have one.</p>
-
-        <span class="f-q" data-t="involved.27">Licence</span>
-        <div class="chips-row">
-          <label class="pick"><input name="Licence" type="radio" value="CC BY"/><b>a</b><span data-t="involved.28">CC BY</span></label>
-          <label class="pick"><input name="Licence" type="radio" value="CC BY-NC"/><b>b</b><span data-t="involved.29">CC BY-NC</span></label>
-          <label class="pick"><input name="Licence" type="radio" value="CC0, public domain"/><b>c</b><span data-t="involved.30">CC0, public domain</span></label>
-          <label class="pick"><input name="Licence" type="radio" value="Another licence"/><b>d</b><span data-t="involved.31">Another licence</span></label>
-          <label class="pick"><input name="Licence" type="radio" value="Not decided yet"/><b>e</b><span data-t="involved.32">Not decided yet</span></label>
-          <label class="pick"><input name="Licence" type="radio" value="I am not sure"/><b>f</b><span data-t="involved.33">I am not sure</span></label>
-        </div>
-
-        <span class="f-q" data-t="involved.34">May we republish it as part of the Hub?</span>
-        <div class="chips-row">
-          <label class="pick"><input name="Redistribution" type="radio" value="Yes"/><b>a</b><span data-t="involved.35">Yes</span></label>
-          <label class="pick"><input name="Redistribution" type="radio" value="Yes, with conditions"/><b>b</b><span data-t="involved.36">Yes, with conditions</span></label>
-          <label class="pick"><input name="Redistribution" type="radio" value="No, but you may point at the source"/><b>c</b><span data-t="involved.37">No, but you may point at the source</span></label>
-          <label class="pick"><input name="Redistribution" type="radio" value="I need to check"/><b>d</b><span data-t="involved.38">I need to check</span></label>
-        </div>
-      </section>
-
-      <section class="f-sec">
-        <h2 data-t="involved.39">What does it cover?</h2>
-        <p class="f-hint" data-t="involved.40">These lists are the Hub's own vocabulary. Tick whatever applies, and use the box underneath for anything that is missing.</p>
-
-        <span class="f-q" data-t="involved.41">Practices</span>
-        <div class="chips-row" data-vocab="practice"></div>
-        <span class="f-q" data-t="involved.42">Outcomes</span>
-        <div class="chips-row" data-vocab="outcome"></div>
-        <span class="f-q" data-t="involved.43">Crops</span>
-        <div class="chips-row" data-vocab="crop"></div>
-        <span class="f-q" data-t="involved.44">Regions</span>
-        <div class="chips-row" data-vocab="region"></div>
-
-        <label><span data-t="involved.45">Anything not on those lists</span><input name="Not listed" type="text"/></label>
-        <div class="f-row">
-          <label><span data-t="involved.46">Years the data covers</span><input name="Years" placeholder="1998 to 2021" type="text"/></label>
-          <label><span data-t="involved.47">Roughly how many studies and comparisons?</span><input name="Size" placeholder="40 studies, 900 comparisons" type="text"/></label>
-        </div>
-      </section>
-
-      <section class="f-sec">
-        <h2 data-t="involved.48">How was it made?</h2>
-        <label><span data-t="involved.49">How were the data extracted? Describe the method.</span><textarea name="Method" required rows="4"></textarea></label>
-        <label><span data-t="involved.50">What was each treatment compared against?</span><textarea name="Comparator" rows="3"></textarea></label>
-        <p class="f-hint" data-t="involved.51">A treatment arm is not automatically agroecological, so the comparator matters as much as the practice.</p>
-
-        <span class="f-q" data-t="involved.52">Does the dataset include</span>
-        <div class="chips-row">
-          <label class="pick"><input name="Includes" type="checkbox" value="Site coordinates"/><span data-t="involved.53">Site coordinates</span></label>
-          <label class="pick"><input name="Includes" type="checkbox" value="Sample sizes"/><span data-t="involved.54">Sample sizes</span></label>
-          <label class="pick"><input name="Includes" type="checkbox" value="Dispersion, SD SE or CI"/><span data-t="involved.55">Dispersion: SD, SE or confidence intervals</span></label>
-          <label class="pick"><input name="Includes" type="checkbox" value="Effect sizes already computed"/><span data-t="involved.56">Effect sizes already computed</span></label>
-          <label class="pick"><input name="Includes" type="checkbox" value="Units for every outcome"/><span data-t="involved.57">Units for every outcome</span></label>
-        </div>
-      </section>
-
-      <section class="f-sec">
-        <h2 data-t="involved.58">Anything else?</h2>
-        <label><span data-t="involved.59">Caveats, conditions, or anything we should know</span><textarea name="Notes" rows="3"></textarea></label>
-      </section>
-
-      <div class="f-send">
-        <button class="btn" type="submit" data-t="involved.60">Send this to the data team</button>
-        <p class="form-note" id="submit-note"></p>
-      </div>
-    </form>
-  </div>
-</main>
-<!-- ============ CONTACT ============ -->
-<main class="page" id="page-contact">
-  <section class="contact">
-    <div class="contact-in">
-
-      <div class="contact-say">
-        <span class="kicker" data-t="contact.01">Contact</span>
-        <h1 data-t="contact.02">Tell us what you are working on</h1>
-        <p data-t="contact.05">One address reaches the data team. Say which crop, country, practice or outcome you are working on and we will point you at the relevant records, or tell you honestly that there are none yet.</p>
-
-        <div class="contact-grid">
+      <div class="submit">
+        <div class="submit-notes four">
           <div>
-            <span class="lbl" data-t="contact.06">Data team</span>
-            <p><a href="mailto:m.lolita@cgiar.org">m.lolita@cgiar.org</a></p>
+            <span class="lbl" data-t="g.n1">How you can contribute</span>
+            <p data-t="g.n1p">Send your existing meta-dataset, such as the data behind a published systematic review or meta-analysis, in any format, even if it isn’t tidy. Or, if you are starting a new synthesis, extract your data with our <a href="#methodology/datafiles">template and ontologies</a> so it joins the AE-Hub with little extra work.</p>
           </div>
           <div>
-            <span class="lbl" data-t="contact.09">Host</span>
-            <p>Alliance of Bioversity International &amp; CIAT</p>
+            <span class="lbl" data-t="g.n2">Before you share</span>
+            <p data-t="g.n2p">Check you are allowed to share it. We cannot include data you do not have the right to pass on.</p>
           </div>
           <div>
-            <span class="lbl" data-t="contact.13">Response time</span>
-            <p data-t="contact.14">To be confirmed</p>
+            <span class="lbl" data-t="g.n3">Share the dataset</span>
+            <p data-t="g.n3p">Fill in the form with your details and a description of the dataset. When you click Send, your email program will open with your answers already written. Attach your files to that email, then send it.</p>
+          </div>
+          <div>
+            <span class="lbl" data-t="g.n4">What happens next</span>
+            <p data-t="g.n4p">We check your dataset for inclusion, harmonise and add it to the next release. You are credited on the <a href="#contributors">Contributors</a> page, and your dataset is cited every time it is used.</p>
           </div>
         </div>
+
+        <form class="submit-form" id="submit-form">
+
+          <section class="f-sec">
+            <h2 data-t="g.you">Tell us about you</h2>
+            <p class="f-hint" data-t="g.youp">We use your details only to contact you about your dataset and to credit you on the Contributors page.</p>
+            <div class="f-row">
+              <label><span data-t="g.name">Your name</span><input name="Name" required type="text"/></label>
+              <label><span data-t="g.email">Email address</span><input name="Email" required type="email"/></label>
+            </div>
+            <div class="f-row">
+              <label><span data-t="g.inst">Institution or organisation</span><input name="Institution or organisation" type="text"/></label>
+              <label><span data-t="g.orcid">ORCID (optional)</span><input name="ORCID" placeholder="0000-0000-0000-0000" type="text"/></label>
+            </div>
+          </section>
+
+          <section class="f-sec">
+            <h2 data-t="g.ds">Tell us about the dataset</h2>
+            <label><span data-t="g.dstitle">Full title of the dataset or synthesis</span><input name="Title" required type="text"/></label>
+            <label><span data-t="g.dsdesc">Describe it in up to 50 words</span><textarea name="Description" required rows="3"></textarea></label>
+
+            <span class="f-q" data-t="g.kind">What kind of dataset is it?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="Kind of dataset" type="radio" value="Data from a published synthesis or database"/><b>a</b><span data-t="g.kind1">Data from a published synthesis or database</span></label>
+              <label class="pick"><input name="Kind of dataset" type="radio" value="Data from an unpublished or ongoing synthesis"/><b>b</b><span data-t="g.kind2">Data from an unpublished or ongoing synthesis, such as a thesis or a review in progress</span></label>
+              <label class="pick"><input name="Kind of dataset" type="radio" value="Something else"/><b>c</b><span data-t="g.kind3">Something else</span></label>
+            </div>
+
+            <span class="f-q" data-t="g.role">What was your role in the development of the dataset?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="Role" type="radio" value="I led it"/><b>a</b><span data-t="g.role1">I led it</span></label>
+              <label class="pick"><input name="Role" type="radio" value="I contributed to it"/><b>b</b><span data-t="g.role2">I contributed to it</span></label>
+              <label class="pick"><input name="Role" type="radio" value="I was not involved, and I am pointing you to it"/><b>c</b><span data-t="g.role3">I was not involved, and I am pointing you to it</span></label>
+            </div>
+
+            <span class="f-q" data-t="g.tpl">Did you use the AE-Hub template to extract the data?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="AE-Hub template used" type="radio" value="Yes"/><b>a</b><span data-t="g.yes">Yes</span></label>
+              <label class="pick"><input name="AE-Hub template used" type="radio" value="No"/><b>b</b><span data-t="g.no">No</span></label>
+              <label class="pick"><input name="AE-Hub template used" type="radio" value="Partly"/><b>c</b><span data-t="g.partly">Partly</span></label>
+            </div>
+
+            <label><span data-t="g.doi">Publication DOI</span><input name="Publication DOI" type="text"/></label>
+            <p class="f-hint" data-t="g.doip">If the dataset comes from a published synthesis.</p>
+            <label><span data-t="g.cite">How should we cite the dataset?</span><textarea name="Citation" rows="2"></textarea></label>
+            <p class="f-hint" data-t="g.citep">Write the full citation as you want it to appear on the Contributors page.</p>
+
+            <h3 class="f-h3" data-t="g.lic">Licence and permission</h3>
+            <span class="f-q" data-t="g.licq">Under which licence is the dataset shared?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="Licence" type="radio" value="CC BY 4.0"/><b>a</b><span>CC BY 4.0</span></label>
+              <label class="pick"><input name="Licence" type="radio" value="CC BY-NC 4.0"/><b>b</b><span>CC BY-NC 4.0</span></label>
+              <label class="pick"><input name="Licence" type="radio" value="CC0, public domain"/><b>c</b><span data-t="g.lic3">CC0, public domain</span></label>
+              <label class="pick"><input name="Licence" type="radio" value="Another licence"/><b>d</b><span data-t="g.lic4">Another licence</span></label>
+              <label class="pick"><input name="Licence" type="radio" value="Not decided yet"/><b>e</b><span data-t="g.lic5">Not decided yet</span></label>
+              <label class="pick"><input name="Licence" type="radio" value="I am not sure"/><b>f</b><span data-t="g.lic6">I am not sure</span></label>
+            </div>
+
+            <span class="f-q" data-t="g.agree">Do you agree that we use the dataset as part of the AE-Hub?</span>
+            <p class="f-hint" data-t="g.agreep">It will appear on this website, on the map, in the summary and in the table, and will be included in the AE-Hub dataset that anyone can download under CC BY 4.0. It may also be used in AE-Hub analyses and publications. We will credit you on the Contributors page and cite your dataset in AE-Hub publications.</p>
+            <div class="chips-row">
+              <label class="pick"><input name="Use in the AE-Hub" type="radio" value="Yes"/><b>a</b><span data-t="g.yes">Yes</span></label>
+              <label class="pick"><input name="Use in the AE-Hub" type="radio" value="Yes, with conditions"/><b>b</b><span data-t="g.agree2">Yes, with conditions (explain them in the box below)</span></label>
+              <label class="pick"><input name="Use in the AE-Hub" type="radio" value="No, but you may point to the source"/><b>c</b><span data-t="g.agree3">No, but you may point to the source</span></label>
+              <label class="pick"><input name="Use in the AE-Hub" type="radio" value="I need to check"/><b>d</b><span data-t="g.agree4">I need to check</span></label>
+            </div>
+            <label><span data-t="g.cond">What are the conditions?</span><textarea name="Conditions" rows="2"></textarea></label>
+          </section>
+
+          <section class="f-sec">
+            <h2 data-t="g.cover">What does it cover?</h2>
+            <p class="f-hint" data-t="g.coverp">These lists come from the AE-Hub <a href="#methodology/datafiles">ontologies</a>. Tick whatever applies, and use the box underneath for anything that is missing.</p>
+
+            <span class="f-q" data-t="g.prac">Agroecological practices</span>
+            <div class="ticks" data-vocab="practice"></div>
+            <span class="f-q" data-t="g.out">Outcomes</span>
+            <div class="ticks" data-vocab="outcome"></div>
+            <span class="f-q" data-t="g.reg">Regions</span>
+            <div class="ticks" data-vocab="region"></div>
+
+            <label><span data-t="g.other">Anything not on those lists</span><input name="Not listed" type="text"/></label>
+            <span class="f-q" data-t="g.years">Which years do the studies cover?</span>
+            <div class="f-row narrow">
+              <label><span data-t="g.from">From</span><input name="Years from" type="number" min="1900" max="2100" placeholder="1998"/></label>
+              <label><span data-t="g.to">To</span><input name="Years to" type="number" min="1900" max="2100" placeholder="2021"/></label>
+            </div>
+            <label><span data-t="g.langs">In which languages are the studies?</span><input name="Languages" type="text"/></label>
+            <div class="f-row">
+              <label><span data-t="g.nst">Approximately how many studies?</span><input name="Studies" type="number" min="0"/></label>
+              <label><span data-t="g.ncmp">Approximately how many comparisons?</span><input name="Comparisons" type="number" min="0"/></label>
+            </div>
+          </section>
+
+          <section class="f-sec">
+            <h2 data-t="g.built">How was the dataset built?</h2>
+            <label><span data-t="g.method">How was the data extracted?</span><textarea name="Method" required rows="4"></textarea></label>
+            <p class="f-hint" data-t="g.methodp">Tell us briefly how you found the studies and took the data from them. For example, how you searched for and selected studies, who extracted the data and whether it was checked by a second person, whether values were read from figures, and how missing standard deviations were handled. If the method is described in a publication, you can just give the reference.</p>
+            <label><span data-t="g.cmp">What was the agroecological practice compared with?</span><textarea name="Comparator" rows="3"></textarea></label>
+            <p class="f-hint" data-t="g.cmpp">For example, a conventional practice or a natural habitat. The comparator matters as much as the practice.</p>
+
+            <span class="f-q" data-t="g.inc">Does the dataset include any of these?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="Includes" type="checkbox" value="Site coordinates"/><span data-t="g.inc1">Site coordinates</span></label>
+              <label class="pick"><input name="Includes" type="checkbox" value="Number of replicates"/><span data-t="g.inc2">Number of replicates</span></label>
+              <label class="pick"><input name="Includes" type="checkbox" value="Standard deviations, standard errors or confidence intervals"/><span data-t="g.inc3">Standard Deviations, Standard Errors or Confidence Intervals</span></label>
+              <label class="pick"><input name="Includes" type="checkbox" value="Effect sizes already calculated"/><span data-t="g.inc4">Effect sizes already calculated</span></label>
+              <label class="pick"><input name="Includes" type="checkbox" value="Units for every outcome"/><span data-t="g.inc5">Units for every outcome</span></label>
+            </div>
+          </section>
+
+          <section class="f-sec">
+            <h2 data-t="g.else">Anything else we should know?</h2>
+            <label><span data-t="g.elsep">For example, conditions for reuse, known errors, or parts of the data still in progress.</span><textarea name="Notes" rows="3"></textarea></label>
+          </section>
+
+          <section class="f-sec">
+            <h2 data-t="g.share">Share the dataset</h2>
+            <p class="f-hint" data-t="g.sharep">Please share the meta-dataset and the references of the primary studies, so we can trace each comparison to its source and credit it properly.</p>
+            <span class="f-q" data-t="g.how">How will you share them?</span>
+            <div class="chips-row">
+              <label class="pick"><input name="Sharing" type="radio" value="With links"/><b>a</b><span data-t="g.how1">With links. My files are online.</span></label>
+              <label class="pick"><input name="Sharing" type="radio" value="As attachments"/><b>b</b><span data-t="g.how2">As attachments. I will attach the files to the email that opens when I click Send.</span></label>
+            </div>
+            <label><span data-t="g.link1">Link to the meta-dataset</span><input name="Link to the meta-dataset" type="text"/></label>
+            <p class="f-hint" data-t="g.link1p">Use its DOI if it has one, for example on Zenodo, Dryad or Figshare.</p>
+            <label><span data-t="g.link2">Link to the references of the primary studies</span><input name="Link to the references" type="text"/></label>
+            <p class="f-hint" data-t="g.link2p">If one file includes them all, for example in separate sheets, paste the same link.</p>
+          </section>
+
+          <div class="f-send">
+            <button class="btn" type="submit" data-t="g.send">Send to the AE-Hub team</button>
+            <p class="f-hint" data-t="g.sendp">Your email program will open with your answers already written. If you chose to attach your files, add them to the email before you send it.</p>
+            <p class="form-note" id="submit-note"></p>
+          </div>
+        </form>
       </div>
+    </main>
+    <!-- ============ CONTACT ============ -->
+    <main class="page" id="page-contact">
+      <section class="contact">
+        <div class="contact-in">
 
-      <form class="contact-form" id="contact-form">
-        <label>
-          <span data-t="contact.20">Your name</span>
-          <input name="Name" required type="text"/>
-        </label>
-        <label>
-          <span data-t="contact.21">Email address</span>
-          <input name="Email" required type="email"/>
-        </label>
-        <label>
-          <span data-t="contact.22">Organisation</span>
-          <input name="Organisation" type="text"/>
-        </label>
-        <label>
-          <span data-t="contact.23">What are you working on?</span>
-          <textarea name="Message" rows="4"></textarea>
-        </label>
-        <button class="btn" type="submit" data-t="contact.24">Send message</button>
-        <p class="form-note" id="form-note"></p>
-      </form>
+          <div class="contact-say">
+            <span class="kicker" data-t="k.kick">Contact</span>
+            <h1 data-t="k.title">Tell us what you are working on</h1>
+            <p data-t="k.p">One address reaches the AE-Hub team. Say which crop, country, practice or outcome you are working on and we will point you at the relevant records, or tell you honestly that there are none yet.</p>
 
-    </div>
-  </section>
-</main>
-<footer>
-  <div class="f-in">
-    <span data-t="footer.01">Agroecology Evidence Hub, draft 0.4</span>
-    <span data-t="footer.02">Data CC BY 4.0</span>
-    <span data-t="footer.03">Boundaries: Natural Earth, geoBoundaries</span>
-    <span data-t="footer.06">Photographs. Home: Olivier Asselin / FAO. About, Methodology, Get involved, Contact: credits to follow</span>
-    <a data-t="footer.04" href="#methodology" style="margin-left:auto">Methodology</a>
-    <a data-t="footer.05" href="#contact">Contact</a>
-  </div>
-</footer>
-<script src="vendor/leaflet.js"></script>
-<script src="vendor/topojson-client.min.js"></script>
-<script src="data.js?v=52e4d7f4"></script>
-<script src="iso3.js?v=fbe9a473"></script>
-<script src="i18n.js?v=2d2f346c"></script>
-<script src="vocab.js?v=df811208"></script>
-<script src="app.js?v=3e4a0496"></script>
-</body>
+            <div class="contact-grid">
+              <div>
+                <span class="lbl" data-t="k.team">AE-Hub team</span>
+                <p><a href="mailto:m.lolita@cgiar.org">m.lolita@cgiar.org</a></p>
+              </div>
+              <div>
+                <span class="lbl" data-t="k.host">Host</span>
+                <p>Alliance of Bioversity International &amp; CIAT</p>
+              </div>
+              <div>
+                <span class="lbl" data-t="k.resp">Response time</span>
+                <p class="todo" data-t="k.respv">To be confirmed</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <label>
+              <span data-t="k.name">Your name</span>
+              <input name="Name" required type="text"/>
+            </label>
+            <label>
+              <span data-t="k.email">Email address</span>
+              <input name="Email" required type="email"/>
+            </label>
+            <label>
+              <span data-t="k.org">Organisation</span>
+              <input name="Organisation" type="text"/>
+            </label>
+            <label>
+              <span data-t="k.work">What are you working on?</span>
+              <textarea name="Message" rows="4"></textarea>
+            </label>
+            <button class="btn" type="submit" data-t="k.send">Send message</button>
+            <p class="form-note" id="form-note"></p>
+          </form>
+
+        </div>
+        <span class="credit todo">Photo credit to follow</span>
+      </section>
+    </main>
+    <footer>
+      <div class="f-in">
+        <span data-t="f.1">Agroecology Evidence Hub (AE-Hub), draft 0.5</span>
+        <span data-t="f.2">Data CC BY 4.0</span>
+        <span data-t="f.3">Boundaries: Natural Earth, geoBoundaries</span>
+        <a data-t="f.4" href="#methodology" style="margin-left:auto">Methodology</a>
+        <a data-t="f.5" href="#contact">Contact</a>
+      </div>
+    </footer>
+    <script src="vendor/leaflet.js"></script>
+    <script src="vendor/topojson-client.min.js"></script>
+    <script src="data.js?v=8957fc3c"></script>
+    <script src="iso3.js?v=d317af15"></script>
+    <script src="i18n.js?v=8a001a39"></script>
+    <script src="vocab.js?v=df811208"></script>
+    <script src="app.js?v=24660416"></script>
+  </body>
 </html>

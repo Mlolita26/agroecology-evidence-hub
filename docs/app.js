@@ -11,28 +11,62 @@
     document.body.prepend(note);
   }
   const uniq = (k) => [...new Set(D.map(r => r[k]).filter(v => v !== '' && v != null))].sort();
+  const num = (n) => Number(n).toLocaleString('en-US');
 
-  /* One outcome vocabulary for the filter, the heatmap columns and the tooltips:
-     the indicator, plus the organism group where the source names one, so the
-     abundance of weeds and of natural enemies never end up pooled in one cell. */
+  /* ---------- the five filters ----------
+     Each is a tree the reader ticks: a continent holds sub-regions holds
+     countries, a domain holds sub-domains holds outcomes. paths() gives every
+     route from the top of the tree to a record; the last step is the leaf, and
+     a selection is a set of leaf keys. A record with several crops has several
+     routes and matches when any one of them is ticked. */
   const SEP = ' · ';
-  D.forEach(r => {
-    /* an outcome named only after its sub-pillar (Efficiency) is told apart by
-       its measure instead, so the reader sees efficiency of what */
-    const byMeasure = r.outcome === r.subPillar && r.subOutcome;
-    r.outcomeKey = r.outcome + (r.group ? SEP + r.group : byMeasure ? SEP + r.subOutcome : '');
-  });
-
+  const DOMAIN_ORDER = ['Agronomic', 'Economic', 'Environmental', 'Social'];
+  /* the food group of each crop, read off the records build.py wrote */
+  const GROUP_OF = {};
+  D.forEach(r => (r.crops || []).forEach((c, i) => { GROUP_OF[c] = (r.commodityGroups || [])[i] || 'Other crops'; }));
   const DIMS = [
-    { key: 'region', label: 'dimRegion' },
-    { key: 'country', label: 'dimCountry' },
-    { key: 'crop', label: 'dimCrop' },
-    { key: 'outcomeKey', label: 'dimOutcome' },
-    { key: 'practice', label: 'dimPractice' },
-    { key: 'comparatorType', label: 'dimComparedWith' }
+    { key: 'location', label: 'dimLocation', paths: r => [[r.continent, r.region, r.country]] },
+    { key: 'commodity', label: 'dimCommodity',
+      paths: r => (r.crops || []).map(c => [GROUP_OF[c] === 'Livestock' ? 'Livestock' : 'Crop', GROUP_OF[c] === 'Livestock' ? '' : GROUP_OF[c], c]) },
+    { key: 'practice', label: 'dimPractice', paths: r => [[r.practiceFamily, r.practiceType, r.practice]] },
+    { key: 'comparator', label: 'dimComparator', paths: r => [[r.comparatorType]] },
+    /* Income sits under two sub-domains, so an outcome is named with its sub-domain */
+    { key: 'outcome', label: 'dimOutcome', paths: r => [[r.domain, r.subDomain, r.outcome]],
+      leafKey: p => p[1] + SEP + p[2], order: DOMAIN_ORDER }
   ];
+  const DIM = {};
   const sel = {};
-  DIMS.forEach(d => { sel[d.key] = new Set(); });
+  DIMS.forEach(d => {
+    DIM[d.key] = d;
+    sel[d.key] = new Set();
+    /* the tree, built once: every node knows the leaf keys beneath it */
+    d.root = { children: new Map(), leaves: new Set() };
+    D.forEach(r => {
+      r._k = r._k || {}; r._n = r._n || {};
+      const keys = [], ids = new Set();
+      d.paths(r).forEach(path => {
+        const key = d.leafKey ? d.leafKey(path) : path[path.length - 1];
+        if (key === '' || key == null) return;
+        keys.push(key);
+        d.root.leaves.add(key);
+        const shown = path.filter((p, i) => p !== '' || i === path.length - 1);
+        let node = d.root;
+        shown.forEach((label, i) => {
+          const id = shown.slice(0, i + 1).join('>');
+          if (!node.children.has(label)) {
+            node.children.set(label, { label, id, children: new Map(), leaves: new Set(), leafKey: i === shown.length - 1 ? key : null });
+          }
+          node = node.children.get(label);
+          node.leaves.add(key);
+          ids.add(id);
+        });
+      });
+      r._k[d.key] = keys;
+      r._n[d.key] = ids;
+    });
+  });
+  D.forEach(r => { r.outcomeKey = r.subDomain + SEP + r.outcome; });
+
   let sort = { key: 'yi', dir: -1 };
   let selId = null;
   let map, layer, base, borders, regions, world = null, worldPending = null;
@@ -78,7 +112,7 @@
     try { localStorage.setItem('kh-lang', lang); } catch (e) {}
     $('#theme-btn').textContent =
       document.documentElement.getAttribute('data-theme') === 'dark' ? t('themeLight') : t('themeDark');
-    if (started) { buildFilters(); buildHead(); buildColPicker(); buildLegend(); buildTicks(); clearSel(); render(); }
+    if (started) { buildFilters(); buildHead(); buildColPicker(); buildLegend(); buildTicks(); buildPages(); clearSel(); render(); }
   }
 
   Object.keys(window.KH_LANGS).forEach(code => {
@@ -95,6 +129,8 @@
   });
   $('#lang-pop').addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => $('#lang').classList.remove('open'));
+  /* with one language there is nothing to switch to */
+  if (Object.keys(window.KH_LANGS).length < 2) $('#lang').hidden = true;
 
   /* ---------- theme ---------- */
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -154,174 +190,148 @@
     const h = Math.floor(s.length / 2);
     return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
   };
-  const plural = (n, one, many) => t(n === 1 ? one : many, { n });
+  const plural = (n, one, many) => t(n === 1 ? one : many, { n: num(n) });
 
   /* lookups built once from the data */
-  const REGION_OF = {}, SUB_OF = {}, PILLAR_OF = {};
-  D.forEach(r => { REGION_OF[r.country] = r.region; SUB_OF[r.outcome] = r.subPillar; PILLAR_OF[r.subPillar] = r.pillar; });
-  /* the order the heatmap groups outcomes in, by pillar then sub-pillar;
-     anything the data adds later is appended at the end */
-  const PILLAR_ORDER = {
-    Productivity: ['Yield', 'Economics'],
-    Resilience: ['Biodiversity', 'Physical', 'Efficiency', 'Social'],
-    Mitigation: ['Emissions', 'Carbon Stocks', 'Cookstove'],
-    Other: ['Livestock Diet']
-  };
-  const SUB_ORDER = Object.values(PILLAR_ORDER).flat();
-  uniq('subPillar').forEach(s => { if (!SUB_ORDER.includes(s)) SUB_ORDER.push(s); });
+  const REGION_OF = {};
+  D.forEach(r => { REGION_OF[r.country] = r.region; });
+  const STUDIES = new Set(D.map(r => r.study_id)).size;
 
-  /* ---------- routing ---------- */
-  const PAGES = ['home', 'explore', 'about', 'methodology', 'involved', 'contact'];
+  /* ---------- routing ----------
+     #methodology/columns opens the page and then scrolls to that anchor.
+     About was merged into Home, so its old address lands there. */
+  const PAGES = ['home', 'explore', 'methodology', 'contributors', 'involved', 'contact'];
   function route() {
-    const id = location.hash.replace('#', '') || 'home';
+    const [id, anchor] = (location.hash.replace('#', '') || 'home').split('/');
     const p = PAGES.includes(id) ? id : 'home';
     PAGES.forEach(k => $('#page-' + k).classList.toggle('on', k === p));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + p));
-    window.scrollTo(0, 0);
+    const target = anchor && document.getElementById(anchor);
+    if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 60); else window.scrollTo(0, 0);
+    measureHead();
     /* the map only has a size once its page is shown, so fit it then */
     if (p === 'explore') { ensureMap(); setTimeout(() => { map.invalidateSize(); applyMapMode(); }, 80); }
   }
   window.addEventListener('hashchange', route);
 
-  /* ---------- totals ---------- */
-  $('#m-total').textContent = D.length;
-  [['#h-obs', D.length], ['#h-cty', uniq('country').length], ['#h-crop', uniq('crop').length],
-   ['#h-prac', uniq('practice').length], ['#h-out', uniq('outcome').length],
-   ['#h-syn', uniq('synthesis').length]]
-    .forEach(([s, v]) => { const el = $(s); if (el) el.textContent = v; });
-
-  /* ---------- filter dropdowns ---------- */
+  /* ---------- filter trees ---------- */
   const groups = $('#filter-groups');
+  const sortKids = (d, node, depth) => {
+    const kids = [...node.children.values()];
+    const order = depth === 0 && d.order;
+    return kids.sort((a, b) => order
+      ? (order.indexOf(a.label) + 99 * (order.indexOf(a.label) < 0)) - (order.indexOf(b.label) + 99 * (order.indexOf(b.label) < 0))
+      : term(a.label).localeCompare(term(b.label)));
+  };
   function buildFilters() {
-  groups.innerHTML = '';
-  DIMS.forEach(d => {
-    const dd = document.createElement('div');
-    dd.className = 'dd';
-    dd.dataset.key = d.key;
-    dd.innerHTML = '<button type="button"><span class="dl-name">' + t(d.label) +
-      '</span><span class="dl-val">' + t('all') + '</span><span class="car">▾</span></button>' +
-      '<div class="pop"><input class="search" type="text" placeholder="' + t('search') + '">' +
-      '<div class="sorts"><button type="button" data-sort="name" title="' + t('sortByName') + '"></button>' +
-      '<button type="button" data-sort="count" title="' + t('sortByCount') + '"></button></div>' +
-      '<div class="list"></div></div>';
-    const list = dd.querySelector('.list');
-    /* sort the options by name or by count; a second click on the same
-       button turns the order round. Counts come first high to low. */
-    dd.querySelectorAll('.sorts button').forEach(b => b.addEventListener('click', () => {
-      const same = (dd.dataset.sort || 'name') === b.dataset.sort;
-      dd.dataset.dir = same ? -(+dd.dataset.dir || 1) : (b.dataset.sort === 'count' ? -1 : 1);
-      dd.dataset.sort = b.dataset.sort;
-      sortOptions(dd);
-    }));
-    const byName = (a, b) => termKey(a).localeCompare(termKey(b));
-    const option = (v) => {
-      const l = document.createElement('label');
-      l.className = 'opt';
-      l.dataset.k = d.key; l.dataset.v = v;
-      l.dataset.label = termKey(v);
-      l.innerHTML = '<input type="checkbox"><span>' + termKey(v) + '</span><span class="c">0</span>';
-      l.querySelector('input').addEventListener('change', e => {
-        if (e.target.checked) sel[d.key].add(v); else sel[d.key].delete(v);
-        render();
+    groups.innerHTML = '';
+    DIMS.forEach(d => {
+      const dd = document.createElement('div');
+      dd.className = 'dd';
+      dd.dataset.key = d.key;
+      dd.innerHTML = '<button type="button"><span class="dl-name">' + t(d.label) +
+        '</span><span class="dl-val">' + t('all') + '</span><span class="car">▾</span></button>' +
+        '<div class="pop"><input class="search" type="text" placeholder="' + t('search') + '">' +
+        '<div class="list tree"></div></div>';
+      const list = dd.querySelector('.list');
+      const draw = (node, box, depth) => {
+        sortKids(d, node, depth).forEach(kid => {
+          const leaf = kid.children.size === 0;
+          const el = document.createElement('div');
+          el.className = 'tn' + (leaf ? ' leaf' : '');
+          el.dataset.id = kid.id;
+          el.dataset.label = term(kid.label).toLowerCase();
+          el.innerHTML = '<div class="trow">' +
+            (leaf ? '<span class="tw"></span>' : '<button type="button" class="tw" aria-label="' + t('expand') + '">▸</button>') +
+            '<label class="opt"><input type="checkbox"><span>' + term(kid.label) + '</span><span class="c">0</span></label></div>' +
+            (leaf ? '' : '<div class="tkids" hidden></div>');
+          el._node = kid;
+          el.querySelector('input').addEventListener('change', e => {
+            kid.leaves.forEach(k => { if (e.target.checked) sel[d.key].add(k); else sel[d.key].delete(k); });
+            render();
+          });
+          if (!leaf) {
+            const kidsBox = el.querySelector('.tkids'), tw = el.querySelector('.tw');
+            tw.addEventListener('click', () => { kidsBox.hidden = !kidsBox.hidden; tw.textContent = kidsBox.hidden ? '▸' : '▾'; });
+            draw(kid, kidsBox, depth + 1);
+          }
+          box.appendChild(el);
+        });
+      };
+      draw(d.root, list, 0);
+      /* a short tree is easier to read open */
+      if (d.root.leaves.size <= 12) list.querySelectorAll('.tkids').forEach(k => { k.hidden = false; k.previousElementSibling.querySelector('.tw').textContent = '▾'; });
+      dd.querySelector('button').addEventListener('click', e => {
+        e.stopPropagation();
+        const was = dd.classList.contains('open');
+        document.querySelectorAll('.dd.open').forEach(o => o.classList.remove('open'));
+        if (!was) { dd.classList.add('open'); dd.querySelector('.search').focus(); }
       });
-      list.appendChild(l);
-    };
-    if (d.key === 'country') {
-      /* countries sit under their UN region, the way FAOSTAT lists them */
-      uniq('region').sort(byName).forEach(region => {
-        const h = document.createElement('div');
-        h.className = 'grp';
-        h.textContent = term(region);
-        list.appendChild(h);
-        uniq('country').filter(c => REGION_OF[c] === region).sort(byName).forEach(option);
+      dd.querySelector('.pop').addEventListener('click', e => e.stopPropagation());
+      /* typing keeps the matching names and whatever sits above them, opened */
+      dd.querySelector('.search').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        const visit = (el) => {
+          let any = el.dataset.label.includes(q);
+          el.querySelectorAll(':scope > .tkids > .tn').forEach(k => { if (visit(k)) any = true; });
+          el.style.display = any ? '' : 'none';
+          const kids = el.querySelector(':scope > .tkids');
+          if (kids && q) { kids.hidden = false; el.querySelector('.tw').textContent = '▾'; }
+          return any;
+        };
+        list.querySelectorAll(':scope > .tn').forEach(visit);
       });
-      uniq('country').filter(c => !REGION_OF[c]).sort(byName).forEach(option);
-    } else {
-      uniq(d.key).sort(byName).forEach(option);
-    }
-    dd.querySelector('button').addEventListener('click', e => {
-      e.stopPropagation();
-      const was = dd.classList.contains('open');
-      document.querySelectorAll('.dd.open').forEach(o => o.classList.remove('open'));
-      if (!was) { dd.classList.add('open'); dd.querySelector('.search').focus(); }
+      groups.appendChild(dd);
     });
-    dd.querySelector('.pop').addEventListener('click', e => e.stopPropagation());
-    dd.querySelector('.search').addEventListener('input', e => {
-      const q = e.target.value.toLowerCase();
-      list.querySelectorAll('.opt').forEach(l => {
-        l.style.display = l.dataset.label.toLowerCase().includes(q) ? '' : 'none';
-      });
-      /* a region heading with nothing left under it goes too */
-      list.querySelectorAll('.grp').forEach(h => {
-        let n = h.nextElementSibling, any = false;
-        while (n && !n.classList.contains('grp')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; }
-        h.style.display = any ? '' : 'none';
-      });
-    });
-    groups.appendChild(dd);
-  });
-  syncBoxes();
+    syncBoxes();
   }
   document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(o => o.classList.remove('open')));
 
-  /* Reorder one dropdown's options in place, so their listeners survive. The
-     country list is in runs of a region heading followed by its countries;
-     each run is sorted on its own and the headings stay where they are. */
-  function sortOptions(dd) {
-    const list = dd.querySelector('.list');
-    const by = dd.dataset.sort || 'name', dir = +(dd.dataset.dir || 1);
-    const count = (el) => +el.querySelector('.c').textContent;
-    const cmp = (a, b) => by === 'count'
-      ? (count(a) - count(b)) * dir || a.dataset.label.localeCompare(b.dataset.label)
-      : a.dataset.label.localeCompare(b.dataset.label) * dir;
-    const runs = [{ head: null, opts: [] }];
-    [...list.children].forEach(el => {
-      if (el.classList.contains('grp')) runs.push({ head: el, opts: [] });
-      else runs[runs.length - 1].opts.push(el);
-    });
-    runs.forEach(run => {
-      if (run.head) list.appendChild(run.head);
-      run.opts.sort(cmp).forEach(el => list.appendChild(el));
-    });
-    dd.querySelectorAll('.sorts button').forEach(b => {
-      const on = b.dataset.sort === by;
-      b.classList.toggle('on', on);
-      b.textContent = b.dataset.sort === 'name' ? (on && dir < 0 ? 'Z–A' : 'A–Z') : (on && dir > 0 ? 'n ↑' : 'n ↓');
-    });
+  /* A selection in the fewest words: a node whose every leaf is ticked stands
+     for all of them, so ticking Africa reads "Africa", not eight countries. */
+  function compress(d) {
+    const s = sel[d.key], out = [];
+    const walk = (node) => {
+      const leaves = [...node.leaves];
+      if (!leaves.some(k => s.has(k))) return;
+      if (leaves.every(k => s.has(k))) { out.push({ label: node.label, leaves }); return; }
+      node.children.forEach(walk);
+    };
+    d.root.children.forEach(walk);
+    return out;
   }
-
   function ddLabels() {
     groups.querySelectorAll('.dd').forEach(dd => {
-      const s = sel[dd.dataset.key];
-      dd.classList.toggle('active', s.size > 0);
+      const d = DIM[dd.dataset.key], picked = compress(d);
+      dd.classList.toggle('active', picked.length > 0);
       dd.querySelector('.dl-val').textContent =
-        s.size === 0 ? t('all') : s.size === 1 ? termKey([...s][0]) : t('nSelected', { n: s.size });
+        picked.length === 0 ? t('all') : picked.length === 1 ? term(picked[0].label) : t('nSelected', { n: picked.length });
     });
   }
   function syncBoxes() {
-    groups.querySelectorAll('.opt').forEach(l => {
-      l.querySelector('input').checked = sel[l.dataset.k].has(l.dataset.v);
+    groups.querySelectorAll('.dd').forEach(dd => {
+      const s = sel[dd.dataset.key];
+      dd.querySelectorAll('.tn').forEach(el => {
+        const leaves = [...el._node.leaves], n = leaves.filter(k => s.has(k)).length;
+        const box = el.querySelector('input');
+        box.checked = n > 0 && n === leaves.length;
+        box.indeterminate = n > 0 && n < leaves.length;
+      });
     });
   }
-  function toggle(key, val, exclusive) {
-    if (exclusive) {
-      const only = sel[key].has(val) && sel[key].size === 1;
-      sel[key].clear();
-      if (only) { syncBoxes(); render(); return; }
-    }
-    if (sel[key].has(val) && !exclusive) sel[key].delete(val); else sel[key].add(val);
-    /* a country picked on the map wins over a region picked in the dropdown,
-       otherwise the two filters could cancel each other out to an empty map */
-    if (key === 'country' && exclusive && sel.region.size && !sel.region.has(REGION_OF[val])) sel.region.clear();
-    syncBoxes(); render();
+  /* replace a filter with one value; picking the same value again lets go */
+  function pick(key, values) {
+    const s = sel[key];
+    const same = s.size === values.length && values.every(v => s.has(v));
+    s.clear();
+    if (!same) values.forEach(v => s.add(v));
   }
-  $('#clear-all').addEventListener('click', () => {
-    if (anyFilter()) remember();
-    DIMS.forEach(d => sel[d.key].clear()); clearCols(); markFiltered(); syncBoxes(); clearSel(); render();
-  });
+  const resetAll = () => { DIMS.forEach(d => sel[d.key].clear()); clearCols(); markFiltered(); syncBoxes(); clearSel(); render(); };
+  $('#clear-all').addEventListener('click', () => { if (anyFilter()) remember(); resetAll(); });
+
   /* Filters set from the table headings, Excel-style: a set of values for a
      text column, a from/to range for a number column. They narrow everything,
-     not only the table, so the map, the heatmap and the sentence stay in step
+     not only the table, so the map, the summary and the sentence stay in step
      with the rows. */
   const colSel = {};
   const colActive = (k) => !!colSel[k] && (colSel[k] instanceof Set ? colSel[k].size > 0 : (colSel[k].min !== null || colSel[k].max !== null));
@@ -338,12 +348,14 @@
   const matchCols = (r) => Object.keys(colSel).every(k => matchOne(r, k));
   const clearCols = () => { Object.keys(colSel).forEach(k => delete colSel[k]); };
   const anyFilter = () => DIMS.some(d => sel[d.key].size) || Object.keys(colSel).some(colActive);
-  const match = (r) => DIMS.every(d => sel[d.key].size === 0 || sel[d.key].has(r[d.key])) && matchCols(r);
+  /* every tree filter except one: what the counts beside that filter's options are made from */
+  const matchDims = (r, except) => DIMS.every(d => d.key === except || sel[d.key].size === 0 || r._k[d.key].some(k => sel[d.key].has(k)));
+  const match = (r) => matchDims(r) && matchCols(r);
 
   /* ---------- going back ----------
-     A click on the heatmap or the map, Clear all and World view replace the
-     selection in one go, so the view before each is kept and the Back
-     button in the findings panel restores it, most recent first. */
+     A click on the summary or the map, and Clear filters, replace the
+     selection in one go, so the view before each is kept and the Back button
+     restores it, most recent first. */
   const past = [];
   const snapshot = () => ({
     sel: DIMS.map(d => [d.key, [...sel[d.key]]]),
@@ -434,8 +446,11 @@
 
   function ensureMap() {
     if (map) return;
-    map = L.map('map', { worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: true, attributionControl: false })
+    map = L.map('map', { worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: false, attributionControl: false })
       .setView(HOME_VIEW[0], HOME_VIEW[1]);
+    /* the page scrolls past the map now, so the wheel only zooms after a click on it */
+    map.on('click', () => map.scrollWheelZoom.enable());
+    map.on('mouseout', () => map.scrollWheelZoom.disable());
     document.getElementById('map').classList.add('plain');
     window.KH_MAP = map;
     layer = L.layerGroup().addTo(map);
@@ -443,8 +458,6 @@
     drawBase();
     applyMapMode();
     fitTo(dataBounds(D.filter(match)));
-    /* the map shares its row with the findings panel, so its width follows the
-       window; Leaflet has to be told when that happens */
     new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
   }
   function redrawMap() {
@@ -471,11 +484,12 @@
           if (!n) return;
           const country = NAME2C[n];
           l.bindTooltip(country ? t('clickToSelect', { name: term(country) }) : n, { className: 'tip', sticky: true });
+          /* grey, never pink: pink on this map means the practice did worse */
           l.on('mouseover', () => l.setStyle(country
             ? { weight: 1.2, color: cssVar('--ink-2'), fillColor: cssVar('--geo-hover') }
             : { weight: .8, color: cssVar('--geo-line') }));
           l.on('mouseout', () => l.setStyle(styleFor(n)));
-          if (country) l.on('click', () => { remember(); toggle('country', country, true); });
+          if (country) l.on('click', () => { remember(); pick('location', [country]); syncBoxes(); render(); });
         }
       }).addTo(map);
       base.bringToBack();
@@ -485,17 +499,92 @@
   $('#reset-view').addEventListener('click', () => {
     if (!map) return;
     if (anyFilter()) remember();
-    DIMS.forEach(d => sel[d.key].clear()); clearCols(); markFiltered();
-    syncBoxes(); clearSel(); render();
+    resetAll();
     map.setView(HOME_VIEW[0], HOME_VIEW[1]);
     fitTo(dataBounds(D));
   });
+  /* the masthead and the filter bar both stay at the top; what sits under them
+     needs to know how tall they are */
   function measureHead() {
-    const mh = document.querySelector('.masthead');
+    const mh = document.querySelector('.masthead'), tb = document.querySelector('.toolbar');
     if (mh) document.documentElement.style.setProperty('--mh', mh.offsetHeight + 'px');
+    if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px');
   }
   measureHead();
   window.addEventListener('resize', measureHead);
+
+  /* The map follows the Location filter: the world when nothing is ticked,
+     otherwise the ticked countries lifted out, with their regional boundaries
+     when there are only a few of them. */
+  function applyMapMode() {
+    if (!map) return;
+    const picked = [...sel.location];
+    if (borders) { map.removeLayer(borders); borders = null; }
+    if (regions) { map.removeLayer(regions); regions = null; }
+    regionToken++;
+    if (base) {
+      /* a click removes nothing now, but a hover style can still be left behind */
+      base.resetStyle();
+      if (!map.hasLayer(base)) { base.addTo(map); base.bringToBack(); }
+    }
+    if (!picked.length) {
+      if (layer) layer.eachLayer(m => m.bringToFront());
+      fitTo(dataBounds(D.filter(match)));
+      return;
+    }
+    if (picked.length <= 3) drawRegions(picked);
+    loadWorld().then(w => {
+      if (!w || !sel.location.size) return;
+      const names = new Set([...sel.location].map(wname));
+      const feats = w.features.filter(f => names.has(f.properties.name));
+      if (borders) map.removeLayer(borders);
+      borders = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+        style: { color: cssVar('--ink-2'), weight: 1.2, fillColor: cssVar('--geo-fill'), fillOpacity: 1 },
+        interactive: false
+      }).addTo(map);
+      if (base) base.bringToBack();
+      /* with no outline for the country, the points still give the bounds */
+      fitTo(feats.length ? borders.getBounds() : dataBounds(D.filter(match)));
+      if (regions) regions.bringToFront();
+      if (layer) layer.eachLayer(m => m.bringToFront());
+    });
+  }
+
+  /* what the tooltip and the table call the effect-size type */
+  const ES_SHORT = { 'Log Response Ratio': 'Log Response Ratio', 'Log': 'Log Response Ratio', 'Standardized Mean Difference': 'Standardised Mean Difference' };
+  const markers = {};
+  function drawPoints(rows) {
+    if (!layer) return;
+    layer.clearLayers();
+    for (const k in markers) delete markers[k];
+    const stroke = cssVar('--panel');
+    rows.forEach(r => {
+      const n = r.tN || 4;
+      const isSel = selId === r.id;
+      const other = selId && !isSel;
+      /* the other points fade but keep their colour, so the map never reads as all grey */
+      const m = L.circleMarker([r.lat, r.lon], {
+        radius: (3.5 + Math.min(n, 30) / 7) * (isSel ? 1.9 : 1),
+        fillColor: color(r.yi),
+        fillOpacity: other ? .3 : .9,
+        color: isSel ? cssVar('--ink') : stroke,
+        opacity: other ? .4 : 1,
+        weight: isSel ? 2 : 1
+      });
+      const verdictLine = r.yi === null || r.yi === undefined ? t('tipNoES')
+        : t('tipES', { es: es(r.yi), word: t(r.yi > 0 ? 'tipBetter' : r.yi < 0 ? 'tipWorse' : 'tipSame') });
+      m.bindTooltip(
+        '<div class="tm">' + r.study + ', ' + term(r.country) + '</div>' +
+        '<div class="tv">' + t('tipVs', { practice: term(r.practice), comparator: term(r.comparator) }) + '</div>' +
+        '<div>' + term(r.outcomeDetail || r.outcome) + (r.measuredOn ? t('tipOn', { what: term(r.measuredOn) }) : '') + '</div>' +
+        '<div>' + verdictLine + '</div>',
+        { className: 'tip', direction: 'top', offset: [0, -3] }
+      );
+      m.on('click', () => selectRow(r));
+      m.addTo(layer);
+      markers[r.id] = m;
+    });
+  }
 
   /* ---------- hero artwork ----------
      Every comparison drawn as one cell, coloured on the same scale as the map.
@@ -552,63 +641,6 @@
   const watch = new ResizeObserver(entries => entries.forEach(e => paintHero(e.target)));
   heroes.forEach(box => watch.observe(box));
 
-
-  function applyMapMode() {
-    if (!map) return;
-    const picked = [...sel.country];
-    if (borders) { map.removeLayer(borders); borders = null; }
-
-    /* world view: every country, fitted to whatever matches the filters */
-    if (!picked.length && !sel.region.size) {
-      if (regions) { map.removeLayer(regions); regions = null; }
-      /* Clicking a country removes this layer while the pointer is still over
-         it, so its hover style never gets cleared. Reset it on the way back. */
-      if (base) base.resetStyle();
-      if (base && !map.hasLayer(base)) { base.addTo(map); base.bringToBack(); if (layer) layer.eachLayer(m => m.bringToFront()); }
-      fitTo(dataBounds(D.filter(match)));
-      return;
-    }
-
-    /* region view: the world stays, the region's countries are lifted out of it */
-    if (!picked.length) {
-      if (regions) { map.removeLayer(regions); regions = null; }
-      if (base) { base.resetStyle(); if (!map.hasLayer(base)) { base.addTo(map); base.bringToBack(); } }
-      loadWorld().then(w => {
-        if (!w || sel.country.size || !sel.region.size) return;
-        const inRegion = new Set(Object.keys(NAME2C).filter(n => sel.region.has(REGION_OF[NAME2C[n]])));
-        const feats = w.features.filter(f => inRegion.has(f.properties.name));
-        if (borders) map.removeLayer(borders);
-        borders = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-          style: { color: cssVar('--ink-2'), weight: 1.1, fillColor: cssVar('--geo-hover'), fillOpacity: 1 },
-          interactive: false
-        }).addTo(map);
-        if (base) base.bringToBack();
-        if (layer) layer.eachLayer(m => m.bringToFront());
-        if (feats.length) fitTo(borders.getBounds());
-      });
-      return;
-    }
-
-    /* country view: only the chosen countries, with their regional boundaries */
-    drawRegions(picked);
-    loadWorld().then(w => {
-      if (!w || !sel.country.size) return;
-      const names = new Set([...sel.country].map(wname));
-      const feats = w.features.filter(f => names.has(f.properties.name));
-      if (base && map.hasLayer(base)) map.removeLayer(base);
-      if (borders) map.removeLayer(borders);
-      borders = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
-        style: { color: cssVar('--ink-2'), weight: 1.1, fillColor: cssVar('--geo-fill'), fillOpacity: 1 },
-        interactive: false
-      }).addTo(map);
-      borders.bringToBack();
-      /* with no outline for the country, the points still give the bounds */
-      fitTo(feats.length ? borders.getBounds() : dataBounds(D.filter(match)));
-      if (regions) regions.bringToFront();
-      if (layer) layer.eachLayer(m => m.bringToFront());
-    });
-  }
-
   let regionToken = 0;
   function drawRegions(picked) {
     const token = ++regionToken;
@@ -616,7 +648,7 @@
     const isos = picked.map(c => ISO3[c]).filter(Boolean);
     if (!isos.length) return;
     Promise.all(isos.map(loadAdm1)).then(sets => {
-      if (token !== regionToken || !sel.country.size) return;
+      if (token !== regionToken || !sel.location.size) return;
       const feats = [];
       sets.forEach(gj => { if (gj && gj.features) feats.push(...gj.features); });
       if (!feats.length) return;
@@ -626,7 +658,7 @@
         onEachFeature: (f, l) => {
           const n = f.properties && (f.properties.shapeName || f.properties.name);
           if (n) l.bindTooltip(n, { className: 'tip', sticky: true });
-          l.on('mouseover', () => l.setStyle({ weight: 1.3, color: cssVar('--ink-2'), fillOpacity: .1, fillColor: cssVar('--accent') }));
+          l.on('mouseover', () => l.setStyle({ weight: 1.3, color: cssVar('--ink-2'), fillOpacity: .12, fillColor: cssVar('--ink-3') }));
           l.on('mouseout', () => l.setStyle(st));
         }
       }).addTo(map);
@@ -635,227 +667,157 @@
     });
   }
 
-  const markers = {};
-  function drawPoints(rows) {
-    if (!layer) return;
-    layer.clearLayers();
-    for (const k in markers) delete markers[k];
-    const stroke = cssVar('--panel');
-    const dimmed = cssVar('--ink-3');
+  /* ---------- the summary: one cell per practice, comparator and sub-domain ----------
+     cellsOf() is shared by the sentence and the heatmap, so the practice the
+     sentence names is always a cell the reader can see. k counts the
+     comparisons that have an effect size. */
+  const MIN_K = 5;   /* a cell needs this many comparisons before the sentence will name it */
+  function cellsOf(rows) {
+    const cells = {};
     rows.forEach(r => {
-      const n = r.tN || 4;
-      const isSel = selId === r.id;
-      const other = selId && !isSel;
-      const m = L.circleMarker([r.lat, r.lon], {
-        radius: (3.5 + Math.min(n, 30) / 7) * (isSel ? 1.9 : 1),
-        fillColor: other ? dimmed : color(r.yi),
-        fillOpacity: other ? .22 : .9,
-        color: isSel ? cssVar('--ink') : stroke,
-        weight: isSel ? 2 : 1
-      });
-      m.bindTooltip(
-        '<div class="tv">' + t('tipES', { es: es(r.yi), word: verdict(r.yi) }) + ', ' + termKey(r.outcomeKey) + '</div>' +
-        '<div>' + t('tipVs', { practice: term(r.practice), comparator: term(r.comparator) }) + '</div>' +
-        '<div class="tm">' + term(r.crop) + ', ' + term(r.country) + (r.tN ? ', ' + t('tipN', { n: r.tN }) : '') + '</div>',
-        { className: 'tip', direction: 'top', offset: [0, -3] }
-      );
-      m.on('click', () => selectRow(r));
-      m.addTo(layer);
-      markers[r.id] = m;
+      if (r.yi === null || r.yi === undefined) return;
+      const key = r.practice + '||' + r.comparatorType + '||' + r.subDomain;
+      (cells[key] = cells[key] || { practice: r.practice, comparator: r.comparatorType, sub: r.subDomain, domain: r.domain, v: [] }).v.push(r.yi);
     });
+    Object.values(cells).forEach(c => { c.k = c.v.length; c.m = median(c.v); });
+    return cells;
   }
+  const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  const listWords = (a) => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + a[a.length - 1];
 
-  /* ---------- generated text ---------- */
   function readout(rows) {
     const texts = document.querySelectorAll('[data-readout]');
     const put = (html) => texts.forEach(n => n.innerHTML = html);
-    if (!rows.length) {
-      put(t('noMatch') + ' ' + t('noMatchHint'));
-      return;
-    }
-    const filtered = anyFilter();
-    /* yi is already turned so that positive means the practice did better;
-       comparisons with no known direction stay out of the percentage */
-    const known = rows.filter(r => r.yi !== null);
-    const med = median(known.map(r => r.yi));
-    const better = known.filter(r => r.yi > 0).length;
-    /* where: every filter except the outcome, which gets its own clause */
-    const scope = DIMS.filter(d => d.key !== 'outcomeKey' && sel[d.key].size)
-      .map(d => [...sel[d.key]].slice(0, 3).map(termKey).join(', ') +
-        (sel[d.key].size > 3 ? t('andMore', { n: sel[d.key].size - 3 }) : ''));
-    Object.keys(colSel).filter(colActive).forEach(k => scope.push(describeCol(k)));
-    /* which outcomes: the groups present, in plain words, or the outcomes picked */
-    const listWords = (a) => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + a[a.length - 1];
-    const plain = (s) => { const k = 'group' + s.replace(/\W/g, ''); return k in window.KH_UI.en ? t(k) : term(s); };
-    const subs = SUB_ORDER.filter(s => rows.some(r => r.subPillar === s));
-    /* the pillars present, each with its groups: "productivity (yield, income and costs)" */
-    const pillars = Object.keys(PILLAR_ORDER).filter(p => subs.some(s => PILLAR_OF[s] === p));
-    subs.forEach(s => { if (!pillars.includes(PILLAR_OF[s])) pillars.push(PILLAR_OF[s]); });
-    /* commas only inside the brackets: "income and costs" already has an "and" */
-    const described = pillars.map(p => plain(p) + ' (' + subs.filter(s => PILLAR_OF[s] === p).map(plain).join(', ') + ')');
-    const outcomes = sel.outcomeKey.size ? t('onOutcomes', { list: listWords([...sel.outcomeKey].map(termKey)) })
-      : subs.length === 1 ? t('onGroup', { group: plain(subs[0]) })
-      : t('acrossAll', { groups: listWords(described) });
-    /* the typical difference, as a percentage the reader can picture */
-    const pct = med === null ? null : Math.round((Math.exp(med) - 1) * 100);
-    const diff = pct === null ? t('legUnknown') : pct > 0 ? t('betterBy', { p: pct }) : pct < 0 ? t('worseBy', { p: -pct }) : t('sameAs');
-    /* what the practice was compared with: a comparison against a natural
-       habitat is a different question, so the sentence says when it is one */
-    const habitat = rows.filter(r => /habitat/i.test(r.comparatorType)).length;
-    const vs = habitat === 0 ? t('vsFarming') : habitat === rows.length ? t('vsHabitat') : t('vsMixed', { n: habitat });
-    let html = t('readout', {
-      count: plural(rows.length, 'comparison', 'comparisons'), vs,
-      scope: scope.length ? t('inScope', { scope: scope.join(', ') }) : '',
-      outcomes, percent: known.length ? Math.round(better / known.length * 100) : '—', diff
+    const studies = new Set(rows.map(r => r.study_id)).size;
+    const countries = new Set(rows.map(r => r.country)).size;
+    $('#map-count').textContent = t('mapCount', {
+      c: plural(rows.length, 'comparison', 'comparisons'), s: plural(studies, 'study', 'studies'),
+      n: plural(countries, 'country', 'countries')
     });
-    /* which practice leads is only said once the reader has narrowed things
-       down; across the whole dataset it would set unlike against unlike */
-    if (filtered) {
-      const byP = {};
-      known.forEach(r => (byP[r.practice] = byP[r.practice] || []).push(r.yi));
-      const best = Object.entries(byP).map(e => [e[0], e[1], median(e[1])])
-        .filter(e => e[1].length >= 5 && e[2] !== null)
-        .sort((a, b) => b[2] - a[2])[0];
-      if (best) html += ' ' + t('readoutBest', { practice: term(best[0]), median: es(best[2]), n: best[1].length });
+    $('#sel-count').textContent = num(rows.length);
+    if (!rows.length) { put(t('noMatch') + ' ' + t('noMatchHint')); return; }
+
+    /* where: the places ticked, in the fewest words, or how many countries */
+    const places = compress(DIM.location).map(p => term(p.label));
+    const where = places.length ? listWords(places.slice(0, 3)) + (places.length > 3 ? t('andMore', { n: places.length - 3 }) : '')
+      : plural(countries, 'country', 'countries');
+    let html = t('readout', { c: plural(rows.length, 'comparison', 'comparisons'), s: plural(studies, 'study', 'studies'), where });
+
+    const cells = Object.values(cellsOf(rows)).filter(c => c.k >= MIN_K && c.m !== null);
+    const say = (key, c) => ' ' + t(key, { practice: term(c.practice), comparator: lower(term(c.comparator)),
+      outcome: lower(term(c.sub)), median: es(c.m), k: num(c.k) });
+    const best = cells.filter(c => c.m > 0).sort((a, b) => b.m - a.m)[0];
+    const worst = cells.filter(c => c.m < 0).sort((a, b) => a.m - b.m)[0];
+    if (best) html += say('readoutBetter', best);
+    if (worst) html += say('readoutWorse', worst);
+    /* the thinnest of the four domains, unless the reader has already narrowed the outcomes */
+    if (!sel.outcome.size) {
+      const per = DOMAIN_ORDER.map(d => [d, rows.filter(r => r.domain === d).length]).sort((a, b) => a[1] - b[1]);
+      html += ' ' + t('readoutScarce', { domain: lower(term(per[0][0])) });
     }
     put(html);
   }
 
-  /* ---------- practice x outcome heatmap ---------- */
   function chart(rows) {
     const box = $('#chart');
     box.innerHTML = '';
     if (!rows.length) { box.innerHTML = '<span class="lbl">' + t('nothingToSummarise') + '</span>'; return; }
-    /* One column per outcome, under its sub-pillar, under its pillar: three
-       header rows. The organisms behind a biodiversity outcome are pooled in
-       one column, which is sound now that yi is turned so positive is better
-       for weeds and natural enemies alike; the heading lists them, and the
-       outcome filter can still pick one on its own. An outcome named only
-       after its sub-pillar (Efficiency) is split by its measure instead. */
-    const col = (r) => (r.outcome === r.subPillar && r.subOutcome) ? r.outcome + SEP + r.subOutcome : r.outcome;
-    const label = (c) => c.includes(SEP) ? term(c.split(SEP)[1]) : term(c);
-    const cells = {}, pCount = {}, oCount = {}, oGroups = {}, subOfCol = {};
-    rows.forEach(r => {
-      const c = col(r), k = r.practice + '||' + c;
-      (cells[k] = cells[k] || []).push(r.yi);
-      pCount[r.practice] = (pCount[r.practice] || 0) + 1;
-      oCount[c] = (oCount[c] || 0) + 1;
-      subOfCol[c] = r.subPillar;
-      if (r.group) { const g = oGroups[c] = oGroups[c] || {}; g[r.group] = (g[r.group] || 0) + 1; }
-    });
-    const practices = Object.keys(pCount).sort((a, b) => pCount[b] - pCount[a]);
-    /* columns sit under their sub-pillar in a fixed order, so the biodiversity
-       measures are together, yield and economics together, and so on */
-    const present = Object.keys(oCount);
-    const subs = SUB_ORDER.filter(s => present.some(c => subOfCol[c] === s));
-    present.forEach(c => { if (!subs.includes(subOfCol[c])) subs.push(subOfCol[c]); });
-    const columns = subs.map(s => ({
-      sub: s, pillar: PILLAR_OF[s],
-      keys: present.filter(c => subOfCol[c] === s).sort((a, b) => label(a).localeCompare(label(b)))
-    }));
-    const outcomes = columns.flatMap(c => c.keys);
-    /* the pillars, each spanning the sub-pillars under it */
-    const pillars = [];
-    columns.forEach(c => {
-      const last = pillars[pillars.length - 1];
-      if (last && last.name === c.pillar) last.span += c.keys.length; else pillars.push({ name: c.pillar, span: c.keys.length });
-    });
-    const organisms = (c) => oGroups[c]
-      ? t('heatOf', { list: Object.entries(oGroups[c]).sort((a, b) => b[1] - a[1]).map(e => term(e[0]) + ' ' + e[1]).join(', ') })
-      : '';
-    /* every filter key behind a column: an outcome and its organism splits, or one measure */
-    const keysOf = (c) => uniq('outcomeKey').filter(k => k === c || (!c.includes(SEP) && k.split(SEP)[0] === c));
+    const cells = cellsOf(rows);
+    /* rows: practice and comparator, the most comparisons first */
+    const count = {};
+    rows.forEach(r => { const k = r.practice + '||' + r.comparatorType; count[k] = (count[k] || 0) + 1; });
+    const pairs = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+    /* columns: the sub-domains present, under their domain; a domain with no
+       comparison in the selection is not shown */
+    const subsOf = {};
+    rows.forEach(r => { (subsOf[r.domain] = subsOf[r.domain] || new Set()).add(r.subDomain); });
+    const domains = DOMAIN_ORDER.filter(d => subsOf[d]).concat(Object.keys(subsOf).filter(d => !DOMAIN_ORDER.includes(d)));
+    const columns = domains.map(d => ({ domain: d, subs: [...subsOf[d]].sort((a, b) => term(a).localeCompare(term(b))) }));
+    const subs = columns.flatMap(c => c.subs);
 
-    let html = '<div class="heat"><table><thead><tr><th class="rowh" rowspan="3"><span>' + t('heatPractice') + '</span></th>';
-    pillars.forEach(p => { html += '<th class="grp pillar" colspan="' + p.span + '">' + term(p.name) + '</th>'; });
+    let html = '<div class="heat"><table><thead><tr>' +
+      '<th class="rowh" rowspan="2"><span>' + t('heatPractice') + '</span></th>' +
+      '<th class="rowh second" rowspan="2"><span>' + t('heatComparator') + '</span></th>';
+    columns.forEach(c => { html += '<th class="grp pillar" colspan="' + c.subs.length + '">' + term(c.domain) + '</th>'; });
     html += '</tr><tr>';
-    columns.forEach(c => {
-      html += '<th class="grp" colspan="' + c.keys.length + '" title="' + t('heatGroup', { name: term(c.sub) }) + '">' + term(c.sub) + '</th>';
-    });
-    html += '</tr><tr>';
-    outcomes.forEach(c => {
-      html += '<th data-o="' + c + '" title="' + t('heatCount', { name: label(c), n: oCount[c] }) + organisms(c) + '"><span>' + label(c) + '</span></th>';
-    });
+    subs.forEach(s => { html += '<th data-s="' + s + '" title="' + t('heatColTip', { name: term(s) }) + '"><span>' + term(s) + '</span></th>'; });
     html += '</tr></thead><tbody>';
-    practices.forEach(p => {
-      html += '<tr><td class="rowh" data-p="' + p + '" title="' + t('heatCount', { name: term(p), n: pCount[p] }) + '">' + term(p) + '</td>';
-      outcomes.forEach(o => {
-        const v = cells[p + '||' + o];
-        const m = v ? median(v) : null;
-        if (m === null) { html += '<td class="cell empty">·</td>'; return; }
-        html += '<td class="cell" data-p="' + p + '" data-o="' + o + '"' +
-          ' style="background:' + color(m) + ';color:' + inkOn(m) + '"' +
-          ' title="' + t('heatCell', { practice: term(p), outcome: label(o), median: es(m), ratio: times(m), n: v.length }) + '">' +
-          es(m) + '<span class="cn">' + t('heatCellN', { n: v.length }) + '</span></td>';
+    pairs.forEach(pk => {
+      const [p, c] = pk.split('||');
+      html += '<tr><td class="rowh" data-p="' + p + '" data-c="' + c + '" title="' + t('heatRowTip', { practice: term(p), comparator: term(c), k: num(count[pk]) }) + '">' + term(p) + '</td>' +
+        '<td class="rowh second" data-p="' + p + '" data-c="' + c + '">' + term(c) + '</td>';
+      subs.forEach(s => {
+        const cell = cells[pk + '||' + s];
+        if (!cell || cell.m === null) { html += '<td class="cell empty" title="' + t('heatNone') + '"></td>'; return; }
+        html += '<td class="cell" data-p="' + p + '" data-c="' + c + '" data-s="' + s + '"' +
+          ' style="background:' + color(cell.m) + ';color:' + inkOn(cell.m) + '"' +
+          ' title="' + t('heatCell', { practice: term(p), comparator: lower(term(c)), outcome: lower(term(s)), median: es(cell.m), k: num(cell.k) }) + '">' +
+          es(cell.m) + '<span class="cn">k = ' + num(cell.k) + '</span></td>';
       });
       html += '</tr>';
     });
     html += '</tbody></table></div>';
     box.innerHTML = html;
 
-    /* a column stands for every filter key of its outcome; clicking it again lets go */
-    const pickOutcome = (o) => {
-      const keys = keysOf(o);
-      const already = keys.length === sel.outcomeKey.size && keys.every(k => sel.outcomeKey.has(k));
-      sel.outcomeKey.clear();
-      if (!already) keys.forEach(k => sel.outcomeKey.add(k));
-    };
+    /* every outcome leaf that sits in a sub-domain */
+    const leavesOf = (s) => [...DIM.outcome.root.leaves].filter(k => k.split(SEP)[0] === s);
     box.querySelectorAll('.cell[data-p]').forEach(td => td.addEventListener('click', () => {
       remember();
-      sel.practice.clear(); sel.practice.add(td.dataset.p);
-      sel.outcomeKey.clear(); keysOf(td.dataset.o).forEach(k => sel.outcomeKey.add(k));
+      sel.practice = new Set([td.dataset.p]); sel.comparator = new Set([td.dataset.c]);
+      sel.outcome = new Set(leavesOf(td.dataset.s));
       syncBoxes(); render();
     }));
-    box.querySelectorAll('td.rowh[data-p]').forEach(td =>
-      td.addEventListener('click', () => { remember(); toggle('practice', td.dataset.p, true); }));
-    box.querySelectorAll('th[data-o]').forEach(th =>
-      th.addEventListener('click', () => { remember(); pickOutcome(th.dataset.o); syncBoxes(); render(); }));
+    box.querySelectorAll('td.rowh').forEach(td => td.addEventListener('click', () => {
+      remember();
+      const same = sel.practice.size === 1 && sel.practice.has(td.dataset.p) && sel.comparator.size === 1 && sel.comparator.has(td.dataset.c);
+      sel.practice = new Set(same ? [] : [td.dataset.p]); sel.comparator = new Set(same ? [] : [td.dataset.c]);
+      syncBoxes(); render();
+    }));
+    box.querySelectorAll('th[data-s]').forEach(th =>
+      th.addEventListener('click', () => { remember(); pick('outcome', leavesOf(th.dataset.s)); syncBoxes(); render(); }));
   }
 
+
   /* ---------- table ----------
-     Every column a reader needs to understand a row without opening anything
-     else. label is a key into the runtime strings; h names the one-line help
-     shown on hover, which says where the number comes from. */
+     The columns the team's review of December 2026 lists, in its order. label
+     and h are keys into the runtime strings; h is the description shown when
+     the pointer rests on the heading, and the same list fills "What each
+     column means" on the Methodology page, so the two cannot differ. */
   const COLS = [
     { k: 'study', label: 'colStudy', h: 'helpStudy' },
-    { k: 'year', label: 'colYear', h: 'helpYear', num: 1 },
-    { k: 'country', label: 'dimCountry', h: 'helpCountry' },
+    { k: 'doi', label: 'colDoi', h: 'helpDoi' },
+    { k: 'country', label: 'colCountry', h: 'helpCountry' },
     { k: 'lat', label: 'colLat', h: 'helpLat', num: 1 },
     { k: 'lon', label: 'colLon', h: 'helpLon', num: 1 },
-    { k: 'site', label: 'colSite', h: 'helpSite' },
-    { k: 'crop', label: 'dimCrop', h: 'helpCrop' },
-    { k: 'pillar', label: 'colPillar', h: 'helpPillar' },
-    { k: 'subPillar', label: 'colSubPillar', h: 'helpSubPillar' },
-    { k: 'outcome', label: 'dimOutcome', h: 'helpOutcome' },
-    { k: 'subOutcome', label: 'colSubOutcome', h: 'helpSubOutcome' },
-    { k: 'group', label: 'colGroup', h: 'helpGroup' },
-    { k: 'unit', label: 'colUnit', h: 'helpUnit' },
-    { k: 'practice', label: 'dimPractice', h: 'helpPractice' },
+    { k: 'practice', label: 'colPractice', h: 'helpPractice' },
     { k: 'practiceDetail', label: 'colPracticeDetail', h: 'helpPracticeDetail' },
     { k: 'comparator', label: 'colComparator', h: 'helpComparator' },
     { k: 'comparatorDetail', label: 'colComparatorDetail', h: 'helpComparatorDetail' },
-    { k: 'comparatorType', label: 'colComparedWith', h: 'helpComparedWith' },
-    { k: 'cMean', label: 'colCMean', h: 'helpCMean', num: 1 },
-    { k: 'cSD', label: 'colCSD', h: 'helpCSD', num: 1 },
-    { k: 'cN', label: 'colCN', h: 'helpCN', num: 1 },
+    { k: 'practiceCommodity', label: 'colPracticeCommodity', h: 'helpPracticeCommodity' },
+    { k: 'comparatorCommodity', label: 'colComparatorCommodity', h: 'helpComparatorCommodity' },
+    { k: 'domain', label: 'colDomain', h: 'helpDomain' },
+    { k: 'subDomain', label: 'colSubDomain', h: 'helpSubDomain' },
+    { k: 'outcome', label: 'colOutcome', h: 'helpOutcome' },
+    { k: 'outcomeDetail', label: 'colOutcomeDetail', h: 'helpOutcomeDetail' },
+    { k: 'measuredOn', label: 'colMeasuredOn', h: 'helpMeasuredOn' },
+    { k: 'unit', label: 'colUnit', h: 'helpUnit' },
     { k: 'tMean', label: 'colTMean', h: 'helpTMean', num: 1 },
     { k: 'tSD', label: 'colTSD', h: 'helpTSD', num: 1 },
     { k: 'tN', label: 'colTN', h: 'helpTN', num: 1 },
+    { k: 'cMean', label: 'colCMean', h: 'helpCMean', num: 1 },
+    { k: 'cSD', label: 'colCSD', h: 'helpCSD', num: 1 },
+    { k: 'cN', label: 'colCN', h: 'helpCN', num: 1 },
     { k: 'esType', label: 'colEsType', h: 'helpEsType' },
-    { k: 'direction', label: 'colDirection', h: 'helpDirection' },
     { k: 'yi', label: 'colES', h: 'helpYi', num: 1 },
-    { k: 'se', label: 'colSE', h: 'helpSE', num: 1 },
-    { k: 'vi', label: 'colVi', h: 'helpVi', num: 1 },
-    { k: 'doi', label: 'colDoi', h: 'helpDoi' }
+    { k: 'vi', label: 'colVi', h: 'helpVi', num: 1 }
   ];
-  /* seasons and the source synthesis are in the download but not the table */
   const thr = $('#thead-row');
   const colOf = (k) => COLS.find(c => c.k === k);
-  const colName = (c) => c.plain || t(c.label);
+  const colName = (c) => t(c.label);
 
   /* which columns the reader wants to see; remembered in this browser only */
   let hiddenCols = new Set();
-  try { hiddenCols = new Set(JSON.parse(localStorage.getItem('kh-hidden-cols') || '[]')); } catch (e) {}
+  try { hiddenCols = new Set(JSON.parse(localStorage.getItem('kh-hidden-cols-2') || '[]')); } catch (e) {}
   const shownCols = () => COLS.filter(c => !hiddenCols.has(c.k));
 
   function buildHead() {
@@ -878,7 +840,7 @@
     thr.querySelectorAll('th[data-k]').forEach(th => th.classList.toggle('filtered', colActive(th.dataset.k)));
   }
 
-  /* ---------- the Columns button ---------- */
+  /* ---------- the Choose columns button ---------- */
   const colDD = $('#col-dd');
   function buildColPicker() {
     const list = $('#col-list');
@@ -898,7 +860,7 @@
     rememberCols();
   }
   function rememberCols() {
-    try { localStorage.setItem('kh-hidden-cols', JSON.stringify([...hiddenCols])); } catch (e) {}
+    try { localStorage.setItem('kh-hidden-cols-2', JSON.stringify([...hiddenCols])); } catch (e) {}
     $('#col-val').textContent = t('colsOf', { n: COLS.length - hiddenCols.size, total: COLS.length });
   }
   colDD.querySelector('button').addEventListener('click', e => {
@@ -913,12 +875,13 @@
   /* ---------- Excel-style filters on the headings ----------
      One floating panel, filled for whichever heading was clicked. Text
      columns list their values with counts; number columns take a range.
-     Columns that already have a toolbar filter open that one instead. */
-  const TOOLBAR_FOR = { country: 'country', crop: 'crop', practice: 'practice', comparatorType: 'comparatorType' };
+     Columns that already have a filter in the bar open that one instead. */
+  const TOOLBAR_FOR = { country: 'location', practice: 'practice' };
+  /* columns holding a controlled-vocabulary value, shown in the reader's language */
+  const WORDS = ['country', 'domain', 'subDomain', 'outcome', 'outcomeDetail', 'practice', 'comparator'];
   const fmtVal = (k, v) => v === '' ? t('cfEmpty')
     : WORDS.includes(k) ? term(v)
     : k === 'esType' ? (ES_SHORT[v] || v)
-    : k === 'direction' ? t(+v > 0 ? 'dirUp' : +v < 0 ? 'dirDown' : 'dirUnknown')
     : v;
   const describeCol = (k) => {
     const f = colSel[k];
@@ -963,7 +926,7 @@
       const f = colSel[k] || (colSel[k] = new Set());
       /* the values on offer are those left by every other filter */
       const counts = {};
-      D.filter(r => DIMS.every(d => sel[d.key].size === 0 || sel[d.key].has(r[d.key])) &&
+      D.filter(r => matchDims(r) &&
         Object.keys(colSel).every(j => j === k || matchOne(r, j)))
         .forEach(r => { const v = asText(r[k]); counts[v] = (counts[v] || 0) + 1; });
       const values = Object.keys(counts).sort((a, b) => fmtVal(k, a).localeCompare(fmtVal(k, b)));
@@ -997,19 +960,14 @@
   /* every row is shown; the cap only returns if a dataset far larger than
      today's ever arrives, and then the footer says so */
   const MAXROWS = 5000;
-  /* columns holding a controlled-vocabulary value, shown in the reader's language */
-  const WORDS = ['country', 'region', 'crop', 'pillar', 'subPillar', 'outcome', 'subOutcome', 'group', 'practice', 'comparator', 'comparatorType'];
-  const ES_SHORT = { 'Log Response Ratio': 'lnRR', 'Standardized Mean Difference': 'SMD' };
   const fmt = (c, r) => {
     const v = r[c.k];
     if (v === null || v === undefined || v === '') return '—';
     if (c.k === 'esType') return ES_SHORT[v] || v;
     if (c.k === 'yi') return es(v);
-    if (c.k === 'se') return v.toFixed(3);
     if (c.k === 'vi') return v.toFixed(4);
-    if (c.k === 'direction') return t(v > 0 ? 'dirUp' : v < 0 ? 'dirDown' : 'dirUnknown');
     if (['cMean', 'tMean', 'cSD', 'tSD'].includes(c.k)) return Number.isInteger(v) ? String(v) : v.toFixed(2);
-    if (c.k === 'doi') return '<a href="https://doi.org/' + v + '" target="_blank" rel="noopener">' + v + '</a>';
+    if (c.k === 'doi') return /^10\./.test(v) ? '<a href="https://doi.org/' + v + '" target="_blank" rel="noopener">' + v + '</a>' : v;
     return WORDS.includes(c.k) ? term(v) : v;
   };
   function table(rows) {
@@ -1039,45 +997,43 @@
       });
     });
     $('#t-note').textContent = rows.length > MAXROWS
-      ? t('rowsTruncated', { shown: MAXROWS, total: rows.length })
-      : t('rowsShown', { n: rows.length });
+      ? t('rowsTruncated', { shown: num(MAXROWS), total: num(rows.length) })
+      : t('rowsShown', { n: num(rows.length) });
   }
 
   function chips() {
     document.querySelectorAll('[data-chips]').forEach(box => {
       box.innerHTML = '';
-      DIMS.forEach(d => sel[d.key].forEach(v => {
+      const add = (text, drop) => {
         const c = document.createElement('span');
         c.className = 'chip';
-        c.innerHTML = '<span>' + t(d.label) + ': ' + termKey(v) + '</span><button title="' + t('remove') + '">✕</button>';
-        c.querySelector('button').addEventListener('click', () => { sel[d.key].delete(v); syncBoxes(); render(); });
+        c.innerHTML = '<span>' + text + '</span><button title="' + t('remove') + '">✕</button>';
+        c.querySelector('button').addEventListener('click', drop);
         box.appendChild(c);
-      }));
+      };
+      DIMS.forEach(d => compress(d).forEach(p =>
+        add(t(d.label) + ': ' + term(p.label), () => { p.leaves.forEach(k => sel[d.key].delete(k)); syncBoxes(); render(); })));
       /* the heading filters too: one chip per value, or one per range */
       Object.keys(colSel).filter(colActive).forEach(k => {
         const f = colSel[k], name = colName(colOf(k));
-        const items = f instanceof Set ? [...f].map(v => [fmtVal(k, v), () => f.delete(v)])
-          : [[(f.min === null ? '…' : f.min) + ' – ' + (f.max === null ? '…' : f.max), () => { delete colSel[k]; }]];
-        items.forEach(([text, drop]) => {
-          const c = document.createElement('span');
-          c.className = 'chip';
-          c.innerHTML = '<span>' + name + ': ' + text + '</span><button title="' + t('remove') + '">✕</button>';
-          c.querySelector('button').addEventListener('click', () => { drop(); markFiltered(); render(); });
-          box.appendChild(c);
-        });
+        if (f instanceof Set) f.forEach(v => add(name + ': ' + fmtVal(k, v), () => { f.delete(v); markFiltered(); render(); }));
+        else add(name + ': ' + (f.min === null ? '…' : f.min) + ' – ' + (f.max === null ? '…' : f.max), () => { delete colSel[k]; markFiltered(); render(); });
       });
     });
   }
 
+  /* the number beside every option: the comparisons it would give with the
+     other filters as they are */
   function counts() {
-    groups.querySelectorAll('.opt').forEach(l => {
-      const k = l.dataset.k, v = l.dataset.v;
-      const n = D.filter(r => r[k] === v && matchCols(r) && DIMS.every(d => d.key === k || sel[d.key].size === 0 || sel[d.key].has(r[d.key]))).length;
-      l.querySelector('.c').textContent = n;
-      l.style.opacity = n === 0 ? .38 : 1;
+    groups.querySelectorAll('.dd').forEach(dd => {
+      const key = dd.dataset.key, n = {};
+      D.forEach(r => { if (matchCols(r) && matchDims(r, key)) r._n[key].forEach(id => { n[id] = (n[id] || 0) + 1; }); });
+      dd.querySelectorAll('.tn').forEach(el => {
+        const c = n[el.dataset.id] || 0;
+        el.querySelector('.c').textContent = num(c);
+        el.querySelector('.trow').style.opacity = c === 0 ? .38 : 1;
+      });
     });
-    /* the counts just changed, so a list sorted by count has to follow */
-    groups.querySelectorAll('.dd').forEach(sortOptions);
   }
 
   /* ---------- one record picked out ----------
@@ -1120,48 +1076,89 @@
   function csv(everything) {
     const rows = everything ? D : D.filter(match);
     /* the same columns, in the same order, as data.csv; build.py writes the list */
-    const keys = window.KH_COLUMNS || Object.keys(rows[0] || {}).filter(k => k !== 'outcomeKey');
-    const esc = (v) => v === null || v === undefined ? '' :
-      /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+    const keys = window.KH_COLUMNS || [];
+    const esc = (v) => {
+      if (v === null || v === undefined) return '';
+      if (Array.isArray(v)) v = [...new Set(v)].join('; ');
+      return /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+    };
     const body = [keys.join(','), ...rows.map(r => keys.map(k => esc(r[k])).join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([body], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'agroecology-evidence-hub-' + (everything ? 'complete' : 'selection') + '-' + rows.length + '-comparisons.csv';
+    a.download = 'ae-hub-' + (everything ? 'complete' : 'selection') + '-' + rows.length + '-comparisons.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  $('#dl-all').addEventListener('click', () => csv(true));
-  $('#dl-sel').addEventListener('click', () => csv(false));
+  document.querySelectorAll('[data-dl="all"]').forEach(b => b.addEventListener('click', () => csv(true)));
+  document.querySelectorAll('[data-dl="sel"]').forEach(b => b.addEventListener('click', () => csv(false)));
 
-  /* ---------- colour key ----------
-     Built from BREAKS and RAMP_VARS, so it cannot drift from the colours the
-     points and cells actually use. The swatches reference the CSS variables,
-     so a theme switch recolours them with no redraw. */
+  /* ---------- colour keys ----------
+     One for the map and one for the summary, both built from BREAKS and
+     RAMP_VARS, so neither can drift from the colours the points and cells
+     use. The swatches reference the CSS variables, so a theme switch
+     recolours them with no redraw. */
   function buildLegend() {
-    const swatches = $('#legend-ramp'), labels = $('#legend-lab'), ratios = $('#legend-ratio');
-    if (!swatches) return;
-    const tick = (v) => (v > 0 ? '+' : '') + v;
+    const tick = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
     const lo = BREAKS[0], hi = BREAKS[BREAKS.length - 1];
-    swatches.innerHTML = RAMP_VARS.map(v => '<i style="background:var(' + v + ')"></i>').join('');
-    labels.innerHTML = '<span>' + tick(lo) + '</span><span>0</span><span>' + tick(hi) + '</span>';
-    ratios.innerHTML = '<span>' + t('legWorse') + '</span><span>' + t('legSame') + '</span><span>' + t('legBetter') + '</span>';
+    document.querySelectorAll('[data-ramp]').forEach(el => {
+      el.innerHTML = RAMP_VARS.map(v => '<i style="background:var(' + v + ')"></i>').join('');
+    });
+    document.querySelectorAll('[data-ramp-words]').forEach(el => {
+      el.innerHTML = '<span>' + t('legWorse') + '</span><span>' + t('legSame') + '</span><span>' + t('legBetter') + '</span>';
+    });
+    document.querySelectorAll('[data-ramp-ticks]').forEach(el => {
+      el.innerHTML = '<span>' + tick(lo) + '</span><span>0</span><span>' + tick(hi) + '</span>';
+    });
   }
 
   function render() {
     const rows = D.filter(match);
     $('#m-shown').textContent = rows.length;
-    /* the selection download only makes sense once something is selected */
-    const filtered = anyFilter();
-    $('#dl-sel').hidden = !filtered;
-    $('#dl-n').textContent = filtered ? '(' + rows.length + ')' : '';
-    drawPoints(rows); readout(rows); chart(rows); table(rows); chips(); counts(); ddLabels(); applyMapMode();
+    drawPoints(rows); readout(rows); chart(rows); table(rows); chips(); counts(); ddLabels(); syncBoxes(); applyMapMode();
+    measureHead();
+  }
+
+  /* ---------- the other pages: numbers and tables that come from the data ---------- */
+  function buildPages() {
+    document.querySelectorAll('[data-n="studies"]').forEach(el => { el.textContent = num(STUDIES); });
+    document.querySelectorAll('[data-n="comparisons"]').forEach(el => { el.textContent = num(D.length); });
+
+    /* Methodology, "What each column means": the table's own list */
+    const colBody = $('#col-table');
+    if (colBody) colBody.innerHTML = COLS.map(c => '<tr><td>' + colName(c) + '</td><td>' + t(c.h) + '</td></tr>').join('');
+
+    /* Contributors, source syntheses: counts from the data, reference and licence from build.py */
+    const src = $('#src-table');
+    if (src) src.innerHTML = (window.KH_SOURCES || []).map(s =>
+      '<tr><td>' + s.reference + '</td><td>' + s.licence + '</td><td class="v">' + num(s.studies) + '</td><td class="v">' + num(s.comparisons) + '</td></tr>').join('');
+
+    /* Contributors, primary studies: one line per study, from the loaded records */
+    const by = {};
+    D.forEach(r => {
+      const s = by[r.study_id] = by[r.study_id] || { study: r.study, title: r.title, journal: r.journal, year: r.year, doi: r.doi, countries: new Set(), n: 0 };
+      s.countries.add(r.country); s.n++;
+    });
+    const studies = Object.values(by).sort((a, b) => a.study.localeCompare(b.study));
+    const body = $('#study-table'), search = $('#study-search'), note = $('#study-note');
+    if (!body) return;
+    const draw = () => {
+      const q = (search.value || '').trim().toLowerCase();
+      const hit = studies.filter(s => !q || [s.study, s.title, s.journal, s.year, [...s.countries].join(' ')].join(' ').toLowerCase().includes(q));
+      body.innerHTML = hit.map(s => {
+        const ref = [s.title, s.journal, s.year].filter(Boolean).join('. ');
+        const doi = s.doi && /^10\./.test(s.doi) ? '<a href="https://doi.org/' + s.doi + '" target="_blank" rel="noopener">' + s.doi + '</a>' : (s.doi || '—');
+        return '<tr><td>' + s.study + '</td><td>' + (ref || '—') + '</td><td>' + doi + '</td><td>' +
+          [...s.countries].map(term).join(', ') + '</td><td class="v">' + num(s.n) + '</td></tr>';
+      }).join('');
+      note.textContent = t('studiesShown', { n: num(hit.length), total: num(studies.length) });
+    };
+    if (!search.dataset.on) { search.dataset.on = 1; search.addEventListener('input', draw); }
+    draw();
   }
 
   /* ---------- contact form ----------
      The site is static, so there is nowhere to post to. The form opens the
-     reader's mail program with the fields already filled in. Put the team's
-     address here once it is agreed; until then the form says so rather than
-     pretending to send. */
+     reader's mail program with the fields already filled in. */
   const CONTACT_EMAIL = 'm.lolita@cgiar.org';
   const contactForm = $('#contact-form');
   if (contactForm) contactForm.addEventListener('submit', e => {
@@ -1177,10 +1174,12 @@
   });
 
   /* ---------- dataset submission form ----------
-     The tick lists are built from the Hub's own vocabulary, so a contributor
-     sees exactly the terms the data uses. Regions are a fixed world list,
-     because an offer can come from anywhere, not only from what is loaded. */
-  const REGIONS = [
+     The tick lists come from the AE-Hub's own vocabulary: practices under
+     their family, sub-domains under their domain. Regions are a fixed world
+     list, because an offer can come from anywhere, not only from what is
+     loaded. A practice shows its definition when the pointer rests on it,
+     where the ontology has one. */
+  const WORLD_REGIONS = [
     'Northern Africa', 'Eastern Africa', 'Middle Africa', 'Western Africa', 'Southern Africa',
     'Northern America', 'Central America', 'Caribbean', 'South America',
     'Western Asia', 'Central Asia', 'Southern Asia', 'Eastern Asia', 'South-eastern Asia',
@@ -1189,47 +1188,58 @@
   const submitForm = $('#submit-form');
 
   function buildTicks() {
-    document.querySelectorAll('.chips-row[data-vocab]').forEach(box => {
+    const defs = window.KH_DEFS || {};
+    document.querySelectorAll('.ticks[data-vocab]').forEach(box => {
       const field = box.dataset.vocab;
-      const values = field === 'region' ? REGIONS : uniq(field);
       /* keep anything already picked when the labels are rebuilt in another language */
       const picked = new Set([...box.querySelectorAll('input:checked')].map(i => i.value));
       box.innerHTML = '';
-      values.slice().sort((a, b) => term(a).localeCompare(term(b))).forEach(v => {
-        const l = document.createElement('label');
-        l.className = 'pick';
-        l.innerHTML = '<input type="checkbox"><span></span>';
-        const input = l.querySelector('input');
-        input.name = field;
-        input.value = v;            /* English, so the team reads one vocabulary */
-        input.checked = picked.has(v);
-        l.querySelector('span').textContent = term(v);
-        box.appendChild(l);
-      });
+      const row = (values, name) => {
+        const div = document.createElement('div');
+        div.className = 'chips-row';
+        values.slice().sort((a, b) => term(a).localeCompare(term(b))).forEach(v => {
+          const l = document.createElement('label');
+          l.className = 'pick';
+          if (defs[v]) l.title = defs[v];
+          l.innerHTML = '<input type="checkbox"><span></span>';
+          const input = l.querySelector('input');
+          input.name = name;
+          input.value = v;            /* English, so the team reads one vocabulary */
+          input.checked = picked.has(v);
+          l.querySelector('span').textContent = term(v);
+          div.appendChild(l);
+        });
+        box.appendChild(div);
+      };
+      const grouped = (d, name, leafLevel) => {
+        sortKids(d, d.root, 0).forEach(top => {
+          const h = document.createElement('span');
+          h.className = 'f-sub';
+          h.textContent = term(top.label);
+          box.appendChild(h);
+          /* the names one level down for outcomes (sub-domains), the practices themselves otherwise */
+          const names = new Set();
+          const walk = (n, depth) => { if (n.children.size === 0 || depth === leafLevel) names.add(n.label); else n.children.forEach(k => walk(k, depth + 1)); };
+          top.children.forEach(k => walk(k, 1));
+          row([...names], name);
+        });
+      };
+      if (field === 'practice') grouped(DIM.practice, 'Practices', 9);
+      else if (field === 'outcome') grouped(DIM.outcome, 'Outcomes', 1);
+      else row(WORLD_REGIONS, 'Regions');
     });
   }
 
   if (submitForm) submitForm.addEventListener('submit', e => {
     e.preventDefault();
     if (!CONTACT_EMAIL) { $('#submit-note').textContent = t('formNoAddress'); return; }
-
-    /* A browser cannot attach a file to a mailto, so name the chosen files in
-       the message and ask the sender to attach them to the mail that opens. */
-    const chosen = [...($('#submit-files') || { files: [] }).files].map(f => f.name);
-
     const data = new FormData(submitForm);
     const lines = [];
     new Set([...data.keys()]).forEach(key => {
-      if (key === 'Files') return;
       const values = data.getAll(key).filter(v => String(v).trim());
       if (values.length) lines.push(key + ': ' + values.join(', '));
     });
-    if (chosen.length) lines.push(t('submitAttachLine') + ' ' + chosen.join(', '));
-
-    $('#submit-note').textContent = chosen.length
-      ? t('submitAttach', { files: chosen.join(', ') })
-      : t('submitOpened');
-
+    $('#submit-note').textContent = t('submitOpened');
     location.href = 'mailto:' + CONTACT_EMAIL +
       '?subject=' + encodeURIComponent(t('submitSubject')) +
       '&body=' + encodeURIComponent(lines.join('\n\n'));
@@ -1244,6 +1254,7 @@
   buildColPicker();
   buildLegend();
   buildTicks();
+  buildPages();
   started = true;
   render();
   route();

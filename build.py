@@ -46,6 +46,10 @@ SKIP_SOURCES = {
         "with an open bug: see "
         "knowledge/_meta/log/2026-09-28-02-lnrr-cv-imputation-bug.md. "
         "Measured costs: knowledge/_status/website.md.",
+    "MA_Sanch_22_Finan_Ec":
+        "Sanchez et al. 2022. Its rows carry no out_domain / out_subdomain yet, "
+        "and the site groups every outcome by those two. Publish it when the "
+        "clean file has them.",
 }
 
 # The source has no region column. These are the UN M49 sub-regions, which is
@@ -64,8 +68,22 @@ REGIONS = {
     "Philippines": "South-eastern Asia", "Rwanda": "Eastern Africa", "Senegal": "Western Africa",
     "South Africa": "Southern Africa", "Tanzania": "Eastern Africa", "Tunisia": "Northern Africa",
     "Uganda": "Eastern Africa", "Vietnam": "South-eastern Asia", "Zambia": "Eastern Africa",
-    "Zimbabwe": "Eastern Africa",
+    "Zimbabwe": "Eastern Africa", "Dominican Republic": "Caribbean",
+    "Ivory Coast": "Western Africa",
 }
+
+
+def continent(region):
+    """'Eastern Africa' -> 'Africa'. The top level of the Location filter."""
+    if region.endswith("Africa"):
+        return "Africa"
+    if region.endswith("America") or region == "Caribbean":
+        return "Americas"
+    if region.endswith("Asia"):
+        return "Asia"
+    if region.endswith("Europe"):
+        return "Europe"
+    return "Oceania" if region else ""
 
 # Terms that mark the conventional side of a comparison. The website always shows
 # the agroecological arm as the practice, so when the source put one of these on
@@ -84,14 +102,14 @@ COMPARATOR_TERMS = frozenset([
     "Conventional Tillage",
     # nutrients: synthetic inputs, and no inputs at all
     "Inorganic Fertilizer", "External input dependency", "No Fertilizers Applied",
-    # pests
-    "Synthetic pesticide",
+    # pests ("Pest chemical control" is what the November sources call it)
+    "Synthetic pesticide", "Pest chemical control",
     # biomass
     "Plastic mulch", "No mulch",
     # water: irrigation on its own is not a practice choice on the gradient
     "Irrigation", "Full irrigation", "No irrigation",
     # other absences
-    "Unimproved variety", "No Inoculation", "No liming",
+    "Unimproved variety", "No Inoculation", "No liming", "No Soil Conservation Structure",
     # a tree monoculture, the comparator of Paut's agroforestry pairs
     "Timber plantation",
 ])
@@ -107,7 +125,7 @@ COMPARATOR_TERMS = frozenset([
 HABITATS = frozenset(["Natural habitat", "Semi-natural habitat"])
 
 # What the practice was compared with, in the words the site uses.
-VS_FARMING = "Less agroecological farming"
+VS_FARMING = "Conventional practice"
 VS_HABITAT = "Natural or semi-natural habitat"
 VS_AGRO = "Another agroecological practice"
 
@@ -164,7 +182,7 @@ ISO3 = {
     "Indonesia": "IDN", "Mali": "MLI", "Morocco": "MAR", "Mozambique": "MOZ",
     "Nepal": "NPL", "Niger": "NER", "Nigeria": "NGA", "Pakistan": "PAK",
     "Philippines": "PHL", "Rwanda": "RWA", "Senegal": "SEN", "Tanzania": "TZA",
-    "Uganda": "UGA", "Zimbabwe": "ZWE",
+    "Uganda": "UGA", "Zimbabwe": "ZWE", "Dominican Republic": "DOM", "Ivory Coast": "CIV",
 }
 
 # Practice themes, in the order we prefer them. The first theme whose two sides
@@ -183,6 +201,107 @@ THEMES = [
     "postharvest",
     "harvest",
 ]
+
+# Where each source theme sits in the practice filter: (family, type). The
+# families and the types under Crop management are the ones the team's review
+# of December 2026 lists; a family with no types is two levels deep.
+PRACTICE_TREE = {
+    "variety_management":       ("Crop management", "Genetic improvement"),
+    "planting_management":      ("Crop management", "Planting method"),
+    "diversification_spatial":  ("Crop management", "Spatial diversification"),
+    "diversification_temporal": ("Crop management", "Temporal diversification"),
+    "harvest":                  ("Crop management", "Harvesting method"),
+    "postharvest":              ("Crop management", "Postharvest method"),
+    "breed_animal":             ("Animal management", ""),
+    "soil_management":          ("Soil management", ""),
+    "nutrient_management":      ("Nutrient management", ""),
+    "pest_management":          ("Pest management", ""),
+    "water_management":         ("Water management", ""),
+    "biomass_management":       ("Biomass management", ""),
+}
+
+# FAO food groups, in the shorter words the Commodity filter uses.
+COMMODITY_GROUPS = {
+    "Cereals": "Cereals",
+    "Leguminous crops": "Legumes",
+    "N Fix Tree": "Trees",
+    "No N Fix Tree": "Trees",
+    "Fruit and nuts": "Fruit and nuts",
+    "Vegetables and melons": "Vegetables",
+    "Root tuber crops with high starch or inulin content": "Roots and tubers",
+    "Oilseed crops and oleaginous fruits": "Oilseeds",
+    "Stimulant, spice and aromatic crops": "Stimulants and spices",
+    "Grasses and other fodder crops": "Fodder",
+    "Sugar crops": "Sugar crops",
+    "Fibre crops": "Fibre crops",
+    "Medicinal, aromatic, pesticidal or similar crops": "Medicinal and aromatic",
+    "Other crops": "Other crops",
+}
+
+# Crops that only ever appear in mixtures, so learn_groups() cannot place them.
+CROP_GROUP_FIXES = {
+    "Silverleaf": "Fodder", "Napier Grass": "Fodder", "Pennisetum purpureum": "Fodder",
+    "Grass Unspecified": "Fodder", "Native legumes": "Legumes",
+    "Citrus spp.": "Fruit and nuts", "Banana Sweet": "Fruit and nuts", "Musa sp.": "Fruit and nuts",
+    "Cocos nucifera": "Fruit and nuts", "Avocado": "Fruit and nuts", "Orange": "Fruit and nuts",
+    "Cocoa": "Stimulants and spices",
+    "Inga vera": "Trees", "Inga jinicuil": "Trees", "Inga spuria": "Trees", "Inga micheliana": "Trees",
+    "Maesopsis eminii": "Trees", "Erythrina indica": "Trees", "Erythrina poeppigiana": "Trees",
+    "Spathodea campanulata": "Trees", "Trema micrantha": "Trees", "Tapirira mexicana": "Trees",
+    "Calycophyllum spruceanum": "Trees", "Dipteryx sp.": "Trees", "Tabebuia sp.": "Trees",
+}
+
+SPECIES_SPLIT = re.compile(r"\s*[-/]\s*|\.\.")
+
+
+def species(cell):
+    """'Maize-Common Bean' or 'Maize/Sesbania sesban' -> ['Maize', 'Common Bean'].
+
+    The schema joins the crops and trees on one arm with '-' (grown together)
+    or '/' (one after the other).
+    """
+    names = [n.strip() for n in SPECIES_SPLIT.split(clean(cell)) if n.strip()]
+    return list(dict.fromkeys(n for n in names if n not in ("NA", "Unspecified")))
+
+
+def learn_groups(rows):
+    """Which food group each crop belongs to, learned from the rows themselves.
+
+    The source gives the crops on an arm and the FAO groups on that arm in two
+    separate cells that do not line up one to one. An arm with a single crop
+    and a single group is unambiguous, so those pairs are the lookup.
+    """
+    arms = []
+    for row in rows:
+        for side in ("C", "T"):
+            crops = species(row.get(side + "_crop_tree_diversity"))
+            fao = {COMMODITY_GROUPS.get(g, g)
+                   for g in clean(row.get(side + "_crop_tree_FAO_Food_Group")).split("..") if g}
+            if crops and fao:
+                arms.append((crops, fao))
+    groups = {}
+    for crops, fao in arms:
+        if len(crops) == 1 and len(fao) == 1:
+            groups.setdefault(crops[0], next(iter(fao)))
+    # Then the mixtures: when every crop on an arm but one is known and one
+    # group is left unexplained, that group belongs to that crop. Repeat until
+    # nothing more can be worked out.
+    changed = True
+    while changed:
+        changed = False
+        for crops, fao in arms:
+            unknown = [n for n in crops if n not in groups]
+            spare = fao - {groups[n] for n in crops if n in groups}
+            if len(unknown) == 1 and len(spare) == 1:
+                groups[unknown[0]] = next(iter(spare))
+                changed = True
+            elif unknown and len(fao) == 1:
+                for n in unknown:
+                    groups[n] = next(iter(fao))
+                changed = True
+    for name, group in CROP_GROUP_FIXES.items():
+        groups.setdefault(name, group)
+    return groups
 
 
 def number(text):
@@ -245,6 +364,7 @@ def contrast(row):
         control, treatment = sides
         detail = split_sides(row.get(theme + "_practice")) or (control, treatment)
         return {
+            "theme": theme,
             "C": {"label": control.split(" + ")[0], "detail": detail[0],
                   "terms": terms(control) | terms(detail[0])},
             "T": {"label": treatment.split(" + ")[0], "detail": detail[1],
@@ -307,19 +427,32 @@ def log_ratio_se(c_mean, c_sd, c_n, t_mean, t_sd, t_n):
 TRAILING_INITIALS = re.compile(r"\s+(?:[A-Z]\.)+$")
 
 
-def study_label(authors, year):
+def doi(text):
+    """A bare DOI where the source has one; whatever else it wrote (an ISSN) as it is."""
+    text = clean(text)
+    if text.lower() in ("nd", "n.d."):
+        return None
+    return re.sub(r"^https?://(dx\.)?doi\.org/", "", text) or None
+
+
+def study_label(authors, year, study_id=""):
     """'Armbrecht I., Perfecto I.' + 2007 -> 'Armbrecht et al. 2007'.
 
     The two sources spell authors differently, so take the first name listed
     and drop any initials that trail the surname.
     """
     if not authors:
-        return str(year or "")
+        # the source lost the reference; the study code still names it:
+        # 'JA_Gebru_15_Eval_Jo' -> 'Gebru et al. 2015'
+        parts = (study_id or "").split("_")
+        if len(parts) > 2 and parts[2].isdigit():
+            return f"{parts[1]} et al. {('20' if int(parts[2]) <= 30 else '19') + parts[2]}"
+        return str(year or study_id or "")
     surname = TRAILING_INITIALS.sub("", authors.split(",")[0].strip())
     return f"{surname} et al. {year}".strip()
 
 
-def make_record(row, synthesis, serial):
+def make_record(row, synthesis, serial, groups):
     """One website record and how it was oriented, or why there is none.
 
     Returns (status, record). The status is 'kept' or 'swapped' when there is
@@ -349,8 +482,14 @@ def make_record(row, synthesis, serial):
     c_n, t_n = number(arm(c, "_out_sample_size")), number(arm(t, "_out_sample_size"))
     ln_rr = math.log(t_mean / c_mean) if t_mean > 0 else None
     se = log_ratio_se(c_mean, c_sd, c_n, t_mean, t_sd, t_n)
-    crop_full = either("_crop_tree_diversity")
     country = first(either("_country"))
+    region = REGIONS.get(country, "")
+    # what is grown or kept on each arm: crops and trees, then animals
+    t_animals, c_animals = species(arm(t, "_animal_diversity")), species(arm(c, "_animal_diversity"))
+    t_crops = species(arm(t, "_crop_tree_diversity")) + t_animals
+    c_crops = species(arm(c, "_crop_tree_diversity")) + c_animals
+    crops = list(dict.fromkeys(t_crops + c_crops))
+    family, kind = PRACTICE_TREE[sides["theme"]]
     practice, comparator = (sides["C"], sides["T"]) if decision == "swap" else (sides["T"], sides["C"])
     status = "swapped" if decision == "swap" else "kept"
     compared_with = (VS_HABITAT if comparator["terms"] & HABITATS
@@ -364,34 +503,52 @@ def make_record(row, synthesis, serial):
     group = clean(first(row.get("bio_func_group")))
     way = direction(sub_outcome, outcome, group)
     yi = None if ln_rr is None or way == 0 else round(ln_rr * way, 4)
+    sub_domain = clean(row.get("out_subdomain"))
+    # What the outcome was measured on. For biodiversity it is the organisms
+    # counted. For the rest the source has no column, so it is the crops the
+    # two arms share: bean yield in a maize and bean intercrop against sole
+    # bean was measured on bean. Empty when the arms share nothing.
+    shared = [n for n in t_crops if n in c_crops]
+    measured_on = group if sub_domain == "Biodiversity" else ", ".join(shared)
 
     return status, {
         "id": f"{synthesis}_{serial}",
         "study_id": row.get("study_id"),
         "synthesis": synthesis,
-        "study": study_label(row.get("authors"), row.get("year")),
+        "study": study_label(clean(row.get("authors")), clean(row.get("year")), row.get("study_id")),
         "year": int(number(row.get("year")) or 0) or None,
-        "doi": row.get("doi") or None,
-        "journal": row.get("journal") or None,
-        "title": row.get("title") or None,
+        "doi": doi(row.get("doi")),
+        "journal": clean(row.get("journal")) or None,
+        "title": clean(row.get("title")) or None,
         "country": country,
-        "region": REGIONS.get(country, ""),
+        "region": region,
+        "continent": continent(region),
         "site": either("_site_id") or None,
         "lat": round(lat, 4),
         "lon": round(lon, 4),
-        "crop": crop_full.split("-")[0],
-        "cropFull": crop_full,
-        "pillar": clean(row.get("out_pillar")),
-        "subPillar": clean(row.get("out_subpillar")),
-        "outcome": outcome,
-        "subOutcome": sub_outcome or None,
-        "group": group,
-        "unit": either("_out_subindicator_unit") or None,
         "practice": practice["label"],
         "practiceDetail": practice["detail"],
+        "practiceFamily": family,
+        "practiceType": kind,
         "comparator": comparator["label"],
         "comparatorDetail": comparator["detail"],
         "comparatorType": compared_with,
+        "practiceCommodity": ", ".join(t_crops),
+        "comparatorCommodity": ", ".join(c_crops),
+        # every crop, tree and animal on either arm, and the group of each:
+        # these two lists are what the Commodity filter reads
+        "crops": crops,
+        "commodityGroups": list(dict.fromkeys(
+            "Livestock" if n in t_animals or n in c_animals else groups.get(n, "Other crops")
+            for n in crops)),
+        "commodityType": "Livestock" if (t_animals or c_animals) else "Crop",
+        "domain": clean(row.get("out_domain")),
+        "subDomain": sub_domain,
+        "outcome": outcome,
+        "outcomeDetail": sub_outcome or None,
+        "group": group,
+        "measuredOn": measured_on,
+        "unit": either("_out_subindicator_unit") or None,
         "cMean": c_mean,
         "cSD": c_sd,
         "cN": c_n,
@@ -421,7 +578,12 @@ def synthesis_name(path):
     return os.path.basename(path).replace("fomd10_clean_", "").replace(".csv", "")
 
 
-def read_source(path):
+def read_rows(path):
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        return list(csv.DictReader(handle))
+
+
+def read_source(path, groups):
     """Every record we can build from one source synthesis.
 
     Prints what happened to the rows as it goes: how many were swapped and
@@ -431,15 +593,14 @@ def read_source(path):
     synthesis = synthesis_name(path)
     records, tally = [], Counter()
     pairs = {"swapped": Counter(), "lateral": Counter(), "no practice": Counter()}
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            status, record = make_record(row, synthesis, len(records) + 1)
-            tally[status] += 1
-            if record:
-                records.append(record)
-            if status in pairs:
-                sides = contrast(row)
-                pairs[status][(sides["C"]["label"], sides["T"]["label"])] += 1
+    for row in read_rows(path):
+        status, record = make_record(row, synthesis, len(records) + 1, groups)
+        tally[status] += 1
+        if record:
+            records.append(record)
+        if status in pairs:
+            sides = contrast(row)
+            pairs[status][(sides["C"]["label"], sides["T"]["label"])] += 1
 
     print(f"  {synthesis}: {len(records)} records "
           f"({tally['kept']} as the source had them, {tally['swapped']} swapped); "
@@ -453,8 +614,9 @@ def read_source(path):
 
 
 HEADER = """/* Agroecology Evidence Hub, website dataset. Generated by build.py, do not edit.
-   One record = one comparison between an agroecological practice (T) and a less
-   agroecological alternative (C), for one outcome. practice is always the
+   One record = one comparison between an agroecological practice (T) and its
+   comparator (C), a conventional practice or a natural or semi-natural habitat,
+   for one outcome in one primary study. practice is always the
    agroecological arm; swapped is true where the source had the arms the other
    way round and build.py turned them.
    lnRR      = log response ratio, ln(T/C), as computed from the two means.
@@ -467,12 +629,42 @@ window.KH_DATA = """
 
 CSV_COLUMNS = [
     "id", "study_id", "synthesis", "study", "year", "doi", "journal", "title",
-    "country", "region", "site", "lat", "lon", "crop", "cropFull",
-    "pillar", "subPillar", "outcome", "subOutcome", "group", "unit",
-    "practice", "practiceDetail", "comparator", "comparatorDetail", "comparatorType",
-    "cMean", "cSD", "cN", "tMean", "tSD", "tN",
+    "country", "region", "continent", "site", "lat", "lon",
+    "practice", "practiceDetail", "practiceFamily", "practiceType",
+    "comparator", "comparatorDetail", "comparatorType",
+    "practiceCommodity", "comparatorCommodity", "commodityType", "commodityGroups",
+    "domain", "subDomain", "outcome", "outcomeDetail", "measuredOn", "unit",
+    "tMean", "tSD", "tN", "cMean", "cSD", "cN",
     "esType", "lnRR", "direction", "yi", "se", "vi", "value", "years", "swapped",
 ]
+
+
+SOURCES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.csv")
+
+
+def source_table(records):
+    """One line per published synthesis, for the Contributors page.
+
+    The counts come from the records. The reference and the licence are kept
+    by hand in sources.csv, next to this script; a synthesis missing from that
+    file is listed under its code name so the gap shows on the page.
+    """
+    known = {}
+    if os.path.exists(SOURCES_FILE):
+        with open(SOURCES_FILE, newline="", encoding="utf-8") as handle:
+            known = {row["synthesis"]: row for row in csv.DictReader(handle)}
+    table = []
+    for name in sorted({r["synthesis"] for r in records}):
+        mine = [r for r in records if r["synthesis"] == name]
+        info = known.get(name, {})
+        table.append({
+            "synthesis": name,
+            "reference": info.get("reference") or name,
+            "licence": info.get("licence") or "to be confirmed",
+            "studies": len({r["study_id"] for r in mine}),
+            "comparisons": len(mine),
+        })
+    return table
 
 
 def write_outputs(records):
@@ -484,7 +676,9 @@ def write_outputs(records):
     os.makedirs(OUT_DIR, exist_ok=True)
     body = (HEADER + json.dumps(records, separators=(",", ":")) + ";\n"
             "/* column order of the download, the same as data.csv */\n"
-            "window.KH_COLUMNS = " + json.dumps(CSV_COLUMNS) + ";\n")
+            "window.KH_COLUMNS = " + json.dumps(CSV_COLUMNS) + ";\n"
+            "/* the published syntheses, for the Contributors page */\n"
+            "window.KH_SOURCES = " + json.dumps(source_table(records), ensure_ascii=False) + ";\n")
 
     megabytes = len(body.encode("utf-8")) / 1e6
     if megabytes > MAX_DATA_MB:
@@ -506,7 +700,8 @@ def write_outputs(records):
     with open(csv_path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
         writer.writeheader()
-        writer.writerows({k: r[k] for k in CSV_COLUMNS} for r in records)
+        writer.writerows({k: "; ".join(r[k]) if isinstance(r[k], list) else r[k]
+                          for k in CSV_COLUMNS} for r in records)
 
     return js_path, csv_path
 
@@ -582,7 +777,14 @@ def main():
     sources = [p for p in sources if synthesis_name(p) not in SKIP_SOURCES]
 
     print(f"Reading {len(sources)} source syntheses:")
-    records = [r for path in sources for r in read_source(path)]
+    # one lookup for all sources: a crop met alone in one synthesis names its
+    # group for the mixtures of another
+    groups = learn_groups([row for path in sources for row in read_rows(path)])
+    records = [r for path in sources for r in read_source(path, groups)]
+    other = Counter(n for r in records for n in r["crops"] if n not in groups)
+    if other:
+        print(f"\n{len(other)} crops have no food group that can be worked out, and sit under "
+              "'Other crops': " + ", ".join(f"{n} ({k})" for n, k in other.most_common(25)))
 
     for path in skipped:
         name = synthesis_name(path)
@@ -601,14 +803,27 @@ def main():
               "is known to be better), so they colour grey and sit outside 'did better':")
         for name, n in unknown.most_common():
             print(f"  {n:5d}  {name}")
-    no_sign = sorted({r["subOutcome"] for r in records
-                      if r["subOutcome"] and r["outcome"] != "Abundance"
-                      and not SIGNS.get(r["subOutcome"]) and r["subOutcome"] not in SIGN_FIXES})
+    no_sign = sorted({r["outcomeDetail"] for r in records
+                      if r["outcomeDetail"] and r["outcome"] != "Abundance"
+                      and not SIGNS.get(r["outcomeDetail"]) and r["outcomeDetail"] not in SIGN_FIXES})
     if no_sign:
         print(f"\n{len(no_sign)} sub-indicators in the data have no Sign in the ontology and no entry in "
               "SIGN_FIXES:")
         print("  " + "; ".join(no_sign))
 
+    print("\n  domain > sub-domain > outcome:")
+    for (d, sd, o), n in sorted(Counter((r["domain"], r["subDomain"], r["outcome"]) for r in records).items()):
+        print(f"    {n:5d}  {d or '(none)'} > {sd or '(none)'} > {o}")
+    print("  practice family > type > practice:")
+    for (f, k, pr), n in sorted(Counter((r["practiceFamily"], r["practiceType"], r["practice"])
+                                        for r in records).items()):
+        print(f"    {n:5d}  {f} > {k or '-'} > {pr}")
+    print("  practice vs comparator [type]:")
+    for (pr, cm, ty), n in Counter((r["practice"], r["comparator"], r["comparatorType"])
+                                   for r in records).most_common():
+        print(f"    {n:5d}  {pr}  vs  {cm}  [{ty}]")
+    print("  commodity groups: " + ", ".join(
+        f"{k} {n}" for k, n in Counter(g for r in records for g in r["commodityGroups"]).most_common()))
     no_region = sorted(c for c in countries if c not in REGIONS)
     if no_region:
         print(f"\n{len(no_region)} countries have no entry in REGIONS, so the region "

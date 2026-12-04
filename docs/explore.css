@@ -1,21 +1,27 @@
 /* ---- explore shell ---- */
 .explore{border-top:1px solid var(--line);border-bottom:1px solid var(--rule);background:var(--panel)}
+.x-head{padding:26px 22px 14px}
+.x-head h1{font-family:var(--display);font-size:clamp(28px,3.2vw,40px);font-weight:400;line-height:1.1;margin:0}
+.x-head p{margin:8px 0 0;font-size:15.5px;line-height:1.55;color:var(--ink-2);max-width:78ch}
 
-.toolbar{position:sticky;top:var(--mh,78px);z-index:500;display:flex;align-items:center;gap:8px;
-  flex-wrap:wrap;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.toolbar .tb-n{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-left:auto}
-.toolbar .tb-n b{color:var(--ink);font-weight:500}
+/* the filters stay at the top while the page scrolls, on every screen size */
+.toolbar{position:sticky;top:var(--mh,78px);z-index:500;display:flex;align-items:center;gap:8px 10px;
+  flex-wrap:wrap;padding:10px 22px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--rule)}
 .dds{display:flex;gap:7px;flex-wrap:wrap}
 .linkish{background:none;border:0;border-bottom:1px solid var(--line-2);padding:0;font:inherit;
   font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
   white-space:nowrap;color:var(--ink-2);cursor:pointer}
 .linkish:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.toolbar .back{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);padding:5px 10px;cursor:pointer}
+.toolbar .back:hover{background:var(--accent);color:#fff}
+.toolbar .back[hidden]{display:none}
 
 /* ---- dropdowns ---- */
 .dd{position:relative}
 /* the filters are the way in, so they are coloured and bold rather than quiet:
    a translucent wash of the accent, stronger once a filter is doing something */
-.dd > button{display:flex;align-items:center;gap:7px;min-width:130px;max-width:260px;padding:8px 12px;
+.dd > button{display:flex;align-items:center;gap:7px;min-width:130px;max-width:300px;padding:8px 12px;
   font:inherit;font-size:13.5px;font-weight:600;background:var(--accent-soft);
   border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:0;
   color:var(--ink);cursor:pointer;text-align:left}
@@ -25,35 +31,63 @@
 .dd > button .dl-name{font-family:var(--mono);color:var(--accent);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .dd > button .dl-val{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd > button .car{color:var(--accent);font-size:9px}
-.dd .pop{display:none;position:absolute;top:calc(100% + 4px);left:0;width:268px;max-height:330px;
+.dd .pop{display:none;position:absolute;top:calc(100% + 4px);left:0;width:310px;max-height:min(440px,62vh);
   overflow:auto;background:var(--panel);border:1px solid var(--rule);
   box-shadow:5px 5px 0 var(--accent-soft);z-index:700;padding:7px}
 .dd.open .pop{display:block}
 .dd .pop input.search{width:100%;padding:6px 8px;font:inherit;font-size:12.5px;border:1px solid var(--line);
   background:var(--wash);color:var(--ink);margin-bottom:6px;border-radius:0}
 .dd .pop input.search:focus{outline:none;border-color:var(--ink-2)}
-/* sort the options by name or by count */
-.dd .sorts{display:flex;gap:4px;margin:0 0 6px}
-.dd .sorts button{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
-  background:none;border:1px solid var(--line-2);border-radius:0;padding:3px 8px;color:var(--ink-3);cursor:pointer}
-.dd .sorts button:hover{color:var(--ink);border-color:var(--ink-3)}
-.dd .sorts button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
 .opt{display:flex;align-items:center;gap:8px;padding:4px;font-size:13px;color:var(--ink-2);cursor:pointer}
 .opt:hover{color:var(--ink);background:var(--wash)}
 .opt input{appearance:none;width:12px;height:12px;border:1px solid var(--line-2);border-radius:0;
   background:var(--panel);flex:none;cursor:pointer}
 .opt input:checked{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--panel)}
+/* some, not all, of what sits under this box is ticked */
+.opt input:indeterminate{background:linear-gradient(var(--accent),var(--accent)) center/6px 2px no-repeat var(--panel);border-color:var(--accent)}
 .opt .c{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
-/* region headings inside the country list */
-.dd .grp{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink-3);padding:9px 4px 3px;border-top:1px solid var(--line);pointer-events:none}
-.dd .grp:first-child{border-top:0;padding-top:4px}
 
-/* ---- stage: the map on the left, the findings on the right ---- */
-.stage{--stage-h:clamp(520px,calc(100vh - var(--mh,98px) - 128px),760px);
-  display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
-.mapstage{position:relative;min-width:0}
-#map{height:var(--stage-h);background:var(--wash);z-index:1}
+/* a filter is a tree: a caret opens a group, a tick on the group takes everything under it */
+.tree .trow{display:flex;align-items:center}
+.tree .trow .opt{flex:1;min-width:0}
+.tree .tw{flex:none;width:20px;height:22px;background:none;border:0;padding:0;font-size:10px;color:var(--ink-3);cursor:pointer}
+.tree button.tw:hover{color:var(--accent)}
+.tree .tkids{margin-left:16px;border-left:1px solid var(--line)}
+.tree .tkids[hidden]{display:none}
+.tree > .tn > .trow .opt > span:nth-child(2){font-weight:600;color:var(--ink)}
+.tree .tn.leaf > .trow .opt > span:nth-child(2){font-weight:400;color:inherit}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
+  padding:3px 8px;border:1px solid var(--accent);color:var(--ink);background:var(--accent-soft)}
+.chip button{background:none;border:0;padding:0;cursor:pointer;color:var(--ink-2);font-size:11px;line-height:1}
+.chip button:hover{color:var(--accent)}
+
+/* ---- the page body: map, summary and table one below the other; the data
+   card rides beside them and stays in view ---- */
+.x-body{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 26px;padding:0 22px 30px;align-items:start}
+.x-main{min-width:0}
+.x-sec{padding:26px 0 6px;scroll-margin-top:calc(var(--mh,78px) + var(--tb,60px) + 8px)}
+.x-sec + .x-sec{border-top:1px solid var(--line);margin-top:22px}
+.x-sec h2{font-family:var(--display);font-size:24px;font-weight:400;line-height:1.2;margin:0}
+.x-sub{margin:4px 0 14px;font-size:14px;color:var(--ink-3)}
+.x-side{position:sticky;top:calc(var(--mh,78px) + var(--tb,60px) + 16px);padding-top:26px}
+.datacard{border:1px solid var(--rule);background:var(--paper);padding:18px 18px 16px}
+.datacard h3{font-family:var(--display);font-size:19px;font-weight:400;margin:0 0 8px}
+.datacard p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.more{display:inline-block;font-size:13.5px;color:var(--accent);border-bottom:1px solid transparent;text-decoration:none}
+.more:hover{border-bottom-color:var(--accent)}
+.dc-lbl{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.dc-n{display:block;font-family:var(--display);font-size:38px;font-weight:400;line-height:1.1;color:var(--ink);margin-bottom:10px}
+.btn.dl{display:flex;width:100%;justify-content:center;gap:6px;margin-bottom:8px;font-size:13.5px;font-weight:600;padding:11px 12px;text-align:center}
+.datacard .btn.dl:not(.ghost){background:var(--accent);border-color:var(--accent);color:#fff}
+.datacard .btn.dl:not(.ghost):hover{background:var(--ink);border-color:var(--ink)}
+.dc-note{margin-top:6px!important;font-size:12.5px!important;color:var(--ink-3)!important}
+
+/* ---- map ---- */
+.mapstage{position:relative;min-width:0;border:1px solid var(--line)}
+#map{height:clamp(380px,58vh,600px);background:var(--wash);z-index:1}
 #map.plain{background:var(--wash)}
 .leaflet-container{font-family:var(--sans);background:var(--wash)}
 .leaflet-bar a{border-radius:0!important;color:var(--ink)!important;border-color:var(--line-2)!important;
@@ -62,8 +96,8 @@
 .tip{background:var(--ink);color:var(--panel);border:0;border-radius:0;padding:7px 9px;font-size:12px;
   box-shadow:none;line-height:1.45}
 .tip::before{border-top-color:var(--ink)!important}
-.tip .tv{font-family:var(--mono);font-weight:500}
-.tip .tm{opacity:.72;font-size:11px}
+.tip .tv{font-weight:600}
+.tip .tm{opacity:.78}
 
 .mapctl{position:absolute;right:12px;top:12px;z-index:460;display:flex;flex-direction:column;gap:6px}
 .mapctl button{background:var(--glass);backdrop-filter:blur(5px);border:1px solid var(--rule);
@@ -71,93 +105,68 @@
   padding:8px 11px;cursor:pointer;white-space:nowrap}
 .mapctl button:hover{border-color:var(--accent);color:var(--accent)}
 
-/* ---- findings panel ---- */
-.findings{max-height:var(--stage-h);overflow:auto;min-width:0;background:var(--panel);
-  border-left:1px solid var(--rule);padding:18px 22px 26px}
-.findings p[data-readout]{margin:8px 0 0;font-family:var(--display);font-size:19px;line-height:1.35;
-  color:var(--ink);text-wrap:pretty}
-/* the kicker and, once there is somewhere to go back to, the Back button */
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.findings .back{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
-  background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);padding:5px 10px;cursor:pointer}
-.findings .back:hover{background:var(--accent);color:#fff}
-.findings .back[hidden]{display:none}
-/* the highlight is ink, not accent: accent pink is now the colour of a decrease */
-.findings p[data-readout] b{font-weight:500;color:var(--ink)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.chips:empty{display:none}
-.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
-  padding:3px 8px;border:1px solid var(--accent);color:var(--ink);background:var(--accent-soft)}
-.chip button{background:none;border:0;padding:0;cursor:pointer;color:var(--ink-2);font-size:11px;line-height:1}
-.chip button:hover{color:var(--accent)}
-
 .selbadge{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:470;display:none;
   align-items:center;gap:9px;background:var(--glass);backdrop-filter:blur(5px);
   border:1px solid var(--rule);padding:7px 10px;font-family:var(--mono);font-size:10.5px;
   letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
 .selbadge.on{display:flex}
-
-/* colour key: sits in the corner of the map in every view */
-.maplegend{position:absolute;right:12px;bottom:12px;z-index:460;
-  background:var(--glass);backdrop-filter:blur(5px);border:1px solid var(--rule);padding:9px 12px 8px}
-.maplegend .lbl{display:block;font-size:9.5px;margin-bottom:7px;color:var(--ink-2)}
-.maplegend .ramp{width:168px}
-.maplegend .ramp i{height:8px}
-.maplegend .ramp-lab{margin-top:4px;font-size:9.5px}
-.maplegend .mapleg-n{margin:7px 0 0;color:var(--ink-3)}
-.maplegend .ramp-lab.ratio{margin-top:1px;font-size:9px;color:var(--ink-3)}
-/* the badge sits along the bottom, so the key lifts rather than being hidden */
-.maplegend{transition:bottom .2s}
-body:has(#sel-badge.on) .maplegend{bottom:56px}
 .selbadge button{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-transform:uppercase}
 
-.sum-sec{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
-.sum-sec h2{font-family:var(--display);font-size:20px;font-weight:400;margin:0 0 10px}
-.sum-caption,.sum-note{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3);max-width:62ch}
-
-/* ---- heatmap ---- */
-.heat{overflow:auto;border:1px solid var(--line)}
-.heat table{border-collapse:separate;border-spacing:0;font-family:var(--mono);width:auto}
-.heat th{position:sticky;top:0;z-index:3;background:var(--panel);font-weight:400;font-size:10px;
-  letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);
-  padding:7px 6px;text-align:center;white-space:nowrap;cursor:pointer}
-.heat th:hover{color:var(--accent)}
-.heat th.rowh{left:0;z-index:5;text-align:left;min-width:150px;color:var(--ink-3);
-  border-right:1px solid var(--rule);cursor:default}
-/* three header rows: pillar, sub-pillar, outcome. Each lower row needs its own
-   sticky offset, or it scrolls under the one above. */
-.heat thead tr:nth-child(1) th,.heat thead tr:nth-child(2) th{height:24px;padding:4px 6px}
-.heat thead tr:nth-child(2) th{top:24px}
-.heat thead tr:nth-child(3) th{top:48px}
-.heat th.grp{border-left:1px solid var(--line);font-size:9px;color:var(--ink-3);cursor:default}
-.heat th.grp.pillar{font-size:9.5px;letter-spacing:.09em;color:var(--ink-2);border-bottom-color:var(--line)}
-.heat th.grp:hover{color:var(--ink-3)}
-.heat td.rowh{position:sticky;left:0;z-index:2;background:var(--panel);font-size:11px;color:var(--ink-2);
-  padding:0 10px;border-right:1px solid var(--rule);white-space:nowrap;min-width:150px;cursor:pointer}
-.heat td.rowh:hover{color:var(--accent)}
-.heat td.cell{height:30px;min-width:72px;text-align:center;font-size:11.5px;padding:0 6px;cursor:pointer;
-  border:0;border-bottom:1px solid var(--panel);border-right:1px solid var(--panel)}
-.heat td.cell.empty{background:var(--wash);color:var(--ink-3);cursor:default}
-.heat td.cell:hover{outline:2px solid var(--ink);outline-offset:-2px}
-.heat td.cell .cn{display:block;font-size:8.5px;opacity:.72;margin-top:-2px}
-
-.ramp{display:flex;align-items:center;gap:0;width:240px}
-.ramp i{flex:1;height:10px;display:block}
-.ramp-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;
+/* ---- colour key, one under the map and one under the summary ---- */
+.key{display:flex;align-items:flex-start;gap:8px 30px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;
+  border:1px solid var(--line);background:var(--paper)}
+.key-t{flex-basis:100%;font-size:14px;font-weight:600;color:var(--ink)}
+.key-bar{width:300px;max-width:100%}
+.key-n{display:block;text-align:center;font-size:12px;color:var(--ink-3);margin-top:2px}
+.key-pts{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);padding-top:2px}
+.key-pts b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.key-pts .pt{display:inline-block;border-radius:50%;background:var(--ink-3)}
+.key-pts .pt.s{width:6px;height:6px}.key-pts .pt.m{width:10px;height:10px}.key-pts .pt.l{width:15px;height:15px}
+.ramp{display:flex;align-items:center;gap:0;width:100%}
+.ramp i{flex:1;height:11px;display:block}
+.ramp-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
   color:var(--ink-3);margin-top:4px}
+.ramp-lab.words{font-family:var(--sans);font-size:12.5px;color:var(--ink-2)}
+/* an empty cell is hatched, so "no comparisons" never looks like "no difference" */
+.nocell,.heat td.cell.empty{background:repeating-linear-gradient(135deg,var(--panel) 0 5px,var(--line) 5px 6px)}
+.nocell{display:inline-block;width:26px;height:16px;border:1px solid var(--line-2)}
+
+/* ---- summary ---- */
+p[data-readout]{margin:0 0 16px;font-family:var(--display);font-size:20px;line-height:1.4;color:var(--ink);text-wrap:pretty;max-width:80ch}
+/* the highlight is ink, not accent: accent pink is the colour of "worse" */
+p[data-readout] b{font-weight:500;color:var(--ink)}
+.sum-caption{margin:12px 0 10px;font-size:13.5px;line-height:1.55;color:var(--ink-3);max-width:78ch}
+
+.heat{overflow:auto;border:1px solid var(--line);max-height:560px}
+.heat table{border-collapse:separate;border-spacing:0;font-family:var(--mono);width:100%}
+.heat th{position:sticky;top:0;z-index:3;background:var(--panel);font-weight:400;font-size:10.5px;
+  letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);
+  padding:7px 8px;text-align:center;white-space:nowrap;cursor:pointer}
+.heat th:hover{color:var(--accent)}
+/* two label columns, the practice and what it was compared with; both stay put */
+.heat th.rowh,.heat td.rowh{position:sticky;left:0;text-align:left;min-width:150px;max-width:190px;background:var(--panel)}
+.heat th.rowh.second,.heat td.rowh.second{left:150px;min-width:170px;border-right:1px solid var(--rule)}
+.heat th.rowh{z-index:5;color:var(--ink-3);cursor:default}
+/* two header rows: domain, then sub-domain. The lower row needs its own
+   sticky offset, or it scrolls under the one above. */
+.heat thead tr:nth-child(1) th{height:26px;padding:4px 8px}
+.heat thead tr:nth-child(2) th{top:26px}
+.heat th.grp{border-left:1px solid var(--line);cursor:default}
+.heat th.grp.pillar{font-size:10.5px;font-weight:600;letter-spacing:.09em;color:var(--ink);border-bottom-color:var(--line)}
+.heat th.grp:hover{color:var(--ink)}
+.heat td.rowh{z-index:2;font-size:12px;color:var(--ink);padding:0 10px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;cursor:pointer;border-bottom:1px solid var(--line)}
+.heat td.rowh.second{color:var(--ink-2);font-family:var(--sans);font-size:12.5px}
+.heat td.rowh:hover{color:var(--accent)}
+.heat td.cell{height:38px;min-width:86px;text-align:center;font-size:12.5px;padding:0 6px;cursor:pointer;
+  border:0;border-bottom:1px solid var(--panel);border-right:1px solid var(--panel)}
+.heat td.cell.empty{cursor:default}
+.heat td.cell:not(.empty):hover{outline:2px solid var(--ink);outline-offset:-2px}
+.heat td.cell .cn{display:block;font-size:9.5px;opacity:.78;margin-top:-1px}
 
 /* ---- table ---- */
-.section-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px 6px;flex-wrap:wrap}
-.section-h h2{font-family:var(--display);font-size:22px;font-weight:400}
-/* the downloads: big, bold, coloured, next to the title */
-.downloads{display:flex;gap:8px;flex-wrap:wrap}
-.downloads .btn{gap:6px;font-size:14px;font-weight:600;padding:11px 18px;background:var(--accent);border-color:var(--accent);color:#fff}
-.downloads .btn:hover{background:var(--ink);border-color:var(--ink)}
-.downloads .btn b{font-weight:600;opacity:.85}
-.downloads .btn[hidden]{display:none}
-.tbl-hint{margin:0 22px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
-/* the Columns picker sits beside the title and shares the dropdown look */
 .title-group{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tbl-hint{margin:8px 0 10px;font-size:13px;color:var(--ink-3)}
 #col-dd .pop{max-height:420px}
 #col-dd .dl-val{font-weight:400;color:var(--ink-2)}
 
@@ -179,48 +188,56 @@ thead th.filtered .hl{font-weight:600}
 .cf-links{display:flex;gap:10px;margin:0 0 6px}
 .cf-links button{background:none;border:0;padding:0;font-family:var(--mono);font-size:10px;letter-spacing:.05em;
   text-transform:uppercase;color:var(--accent);cursor:pointer}
-.tablewrap{overflow:auto;max-height:600px;border-top:1px solid var(--rule)}
-/* thirty columns: compact type, long text clipped (the full text is the cell's
-   tooltip), and the table as wide as it needs to be, scrolling sideways */
-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:11.5px}
-thead th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;padding:6px 8px;
+.tablewrap{overflow:auto;max-height:620px;border:1px solid var(--line)}
+/* compact type, long text clipped (the full text is the cell's tooltip), and
+   the table as wide as it needs to be, scrolling sideways */
+.tablewrap table{width:max-content;min-width:100%;border-collapse:collapse;font-size:11.5px}
+.tablewrap thead th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;padding:6px 8px;
   border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;
   text-transform:uppercase;color:var(--ink-3);cursor:pointer;white-space:nowrap;font-weight:400}
-thead th:hover{color:var(--ink)}
-thead th .ar{color:var(--accent)}
-tbody td{padding:5px 8px;border-bottom:1px dotted var(--line);color:var(--ink-2);white-space:nowrap;
+.tablewrap thead th:hover{color:var(--ink)}
+.tablewrap thead th .ar{color:var(--accent)}
+.tablewrap tbody td{padding:5px 8px;border-bottom:1px dotted var(--line);color:var(--ink-2);white-space:nowrap;
   max-width:190px;overflow:hidden;text-overflow:ellipsis}
-tbody tr{cursor:pointer}
-tbody tr:hover td{background:var(--wash);color:var(--ink)}
+.tablewrap tbody tr{cursor:pointer}
+.tablewrap tbody tr:hover td{background:var(--wash);color:var(--ink)}
 /* opaque, because the first column is sticky and a translucent fill would show
    the scrolled cells through it */
-tbody tr.sel td{background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink)}
+.tablewrap tbody tr.sel td{background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink)}
 td.v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 /* the study stays put while the rest scrolls, and its left edge carries the
-   record's colour, where the swatch column used to be */
-thead th:first-child,tbody td:first-child{position:sticky;left:0;background:var(--panel);padding-left:26px;
+   record's colour */
+.tablewrap thead th:first-child,.tablewrap tbody td:first-child{position:sticky;left:0;background:var(--panel);padding-left:26px;
   box-shadow:inset 16px 0 0 var(--sw,transparent),1px 0 0 var(--rule)}
-thead th:first-child{z-index:3}
-tbody td:first-child{z-index:1;color:var(--ink)}
-tbody tr:hover td:first-child{background:var(--wash)}
-tbody tr.sel td:first-child{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
-tbody td a{color:var(--ink);border-bottom:1px solid var(--line-2);text-decoration:none}
-tbody td a:hover{border-bottom-color:var(--accent)}
-.tfoot{padding:12px 22px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11px;
-  letter-spacing:.03em;color:var(--ink-3);flex-wrap:wrap}
+.tablewrap thead th:first-child{z-index:3}
+.tablewrap tbody td:first-child{z-index:1;color:var(--ink)}
+.tablewrap tbody tr:hover td:first-child{background:var(--wash)}
+.tablewrap tbody tr.sel td:first-child{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.tablewrap tbody td a{color:var(--ink);border-bottom:1px solid var(--line-2);text-decoration:none}
+.tablewrap tbody td a:hover{border-bottom-color:var(--accent)}
+.tfoot{padding:10px 0;font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-3)}
 
-@media (max-width:999px){
-  /* one column: the map, then the findings, then the table */
-  .stage{grid-template-columns:minmax(0,1fr)}
-  .findings{max-height:none;border-left:0;border-top:1px solid var(--rule)}
-  #map{height:56vh}
+@media (max-width:1100px){
+  /* one column: the data card moves above the map, laid out flat */
+  .x-body{grid-template-columns:minmax(0,1fr);padding:0 16px 26px}
+  .x-side{position:static;order:-1;padding-top:18px}
+  .datacard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:0 22px}
+  .datacard > h3,.datacard > p:first-of-type,.datacard > .more:first-of-type{grid-column:1}
+  .dc-lbl{margin-top:0;padding-top:0;border-top:0}
 }
-@media (max-width:860px){
-  .toolbar{position:static}
-  /* the record badge takes the bottom middle, so the key moves left */
-  .maplegend{right:auto;left:10px;bottom:10px;padding:7px 10px 6px}
-  .maplegend .ramp{width:132px}
-  .maplegend .mapleg-n{display:none}
-  .dd > button{min-width:0}
-  .heat td.rowh,.heat th.rowh{min-width:132px}
+@media (max-width:700px){
+  .datacard{display:block}
+  .x-head{padding:20px 16px 12px}
+  .toolbar{padding:8px 16px}
+  .dd > button{min-width:0;padding:7px 9px;font-size:12.5px}
+  .dd > button .dl-val{display:none}
+  .dd .pop{width:min(310px,calc(100vw - 32px))}
+  .heat th.rowh,.heat td.rowh{min-width:120px;max-width:120px}
+  .heat th.rowh.second,.heat td.rowh.second{left:120px;min-width:120px;max-width:120px}
+  .key-bar{width:100%}
+}
+/* on a phone only the filters stay at the top; the menu scrolls away with the page */
+@media (max-width:700px){
+  body:has(#page-explore.on) .masthead{position:static}
+  .toolbar{top:0}
 }

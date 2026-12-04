@@ -56,3 +56,9 @@ one and add a rule in `styles.css`.
 
 The partner links were written from the organisations' usual addresses. Check
 each one before the site is promoted.
+
+## Credits on the page (December 2026)
+
+Each credit now sits on its photograph, not in the footer. Home: Olivier Asselin / FAO.
+Methodology, Contributors (about.webp), Get involved and Contact still read "Photo credit to follow";
+replace that text in index.html when the credit is known.
