@@ -7,7 +7,7 @@ Every page header now uses a photograph.
 | Home | `home.jpg` | https://www.pexels.com/photo/a-woman-holding-plastic-bucket-12638149/ (Gambia) | Timon Cornelissen / Pexels |
 | Methodology | `methodology.jpg` | https://www.pexels.com/photo/back-view-of-a-man-on-agricultural-terraces-13775441/ (Yên Bái, Vietnam) | Braven Nguyen / Pexels |
 | Contributors | `contributors.jpg` | https://www.pexels.com/photo/woman-harvesting-coffee-beans-2166297/ | Quang Nguyen Vinh / Pexels |
-| Get involved | `involved.jpg` | https://www.pexels.com/photo/farmers-working-in-a-rice-paddy-9272061/ | Hartono Subagio / Pexels |
+| Get involved | `involved.jpg` | https://www.pexels.com/photo/peruvian-farmers-plowing-fields-in-traditional-attire-35406252/ (Cayma, Arequipa, Peru) | Ernesto Rosas / Pexels |
 | Contact | `contact.jpg` | https://www.pexels.com/photo/3266777/ (West Java, Indonesia) | Tom Fisk / Pexels |
 
 ## All five are from Pexels (since 4 December 2026)
