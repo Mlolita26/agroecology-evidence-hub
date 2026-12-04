@@ -410,3 +410,9 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
 #page-home .card:last-child{border-bottom:0}
 #page-home .card span{font-size:15px}
 @media (max-width:560px){#page-home .card{grid-template-columns:34px minmax(0,1fr)} #page-home .card span{grid-column:2}}
+
+/* partner logos sit on white tiles, so they read the same in the dark theme */
+.logo img{height:74px;background:#fff;padding:10px 16px;border:1px solid var(--line);box-sizing:content-box}
+.logos{align-items:center}
+/* a wide wordmark needs less height than a stacked one to carry the same weight */
+.logo img[alt="CIRAD"]{height:48px;padding:16px 20px}

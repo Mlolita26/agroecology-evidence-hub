@@ -62,3 +62,8 @@ each one before the site is promoted.
 Each credit now sits on its photograph, not in the footer. Home: Olivier Asselin / FAO.
 Methodology, Contributors (about.webp), Get involved and Contact still read "Photo credit to follow";
 replace that text in index.html when the credit is known.
+
+## Logos (December 2026)
+
+`logos/alliance.png` and `logos/cirad.png` were trimmed and resized from the files Lolita downloaded on
+4 Dec 2026. The CGIAR Multifunctional Landscapes Science Program is still shown as text: no logo file yet.
