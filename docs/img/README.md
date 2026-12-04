@@ -4,9 +4,9 @@ Every page header now uses a photograph.
 
 | Page | File | Source | Credit |
 |---|---|---|---|
-| Home | `home.jpg` | https://www.pexels.com/photo/a-woman-holding-plastic-bucket-12638149/ (Gambia) | Timon Cornelissen / Pexels |
-| Methodology | `methodology.jpg` | https://www.pexels.com/photo/back-view-of-a-man-on-agricultural-terraces-13775441/ (Yên Bái, Vietnam) | Braven Nguyen / Pexels |
-| Contributors | `contributors.jpg` | https://www.pexels.com/photo/woman-harvesting-coffee-beans-2166297/ | Quang Nguyen Vinh / Pexels |
+| Home | `home.jpg` | https://www.pexels.com/photo/farmer-harvesting-leeks-in-field-36719724/ | Emrehan Çolak / Pexels |
+| Methodology | `methodology.jpg` | https://www.pexels.com/photo/person-harvesting-rice-in-a-farm-8194970/ | Thành Peter / Pexels |
+| Contributors | `contributors.jpg` | https://www.pexels.com/photo/tropical-banana-harvest-in-lush-plantation-40938514/ | Samuel Meira / Pexels |
 | Get involved | `involved.jpg` | https://www.pexels.com/photo/peruvian-farmers-plowing-fields-in-traditional-attire-35406252/ (Cayma, Arequipa, Peru) | Ernesto Rosas / Pexels |
 | Contact | `contact.jpg` | https://www.pexels.com/photo/3266777/ (West Java, Indonesia) | Tom Fisk / Pexels |
 
