@@ -7,7 +7,7 @@ Every page header now uses a photograph.
 | Home | `home.jpg` | https://www.pexels.com/photo/women-harvesting-in-verdant-vegetable-field-41369950/ | Aravind P.S / Pexels |
 | Methodology | `methodology.jpg` | https://www.pexels.com/photo/person-harvesting-rice-in-a-farm-8194970/ | Thành Peter / Pexels |
 | Contributors | `contributors.jpg` | https://www.pexels.com/photo/tropical-banana-harvest-in-lush-plantation-40938514/ | Samuel Meira / Pexels |
-| Get involved | `involved.jpg` | https://www.pexels.com/photo/people-planting-together-9792162/ | Tran Le Tuan / Pexels |
+| Get involved | `involved.jpg` | https://www.pexels.com/photo/two-people-on-rice-field-14348416/ (West Nusa Tenggara, Indonesia) | Fahry Samalewa / Pexels |
 | Contact | `contact.jpg` | https://www.pexels.com/photo/3266777/ (West Java, Indonesia) | Tom Fisk / Pexels |
 
 ## All five are from Pexels (since 4 December 2026)
