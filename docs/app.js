@@ -69,7 +69,7 @@
 
   let sort = { key: 'yi', dir: -1 };
   let selId = null;
-  let map, layer, base, borders, regions, world = null, worldPending = null;
+  let map, layer, base, borders, regions, pointCanvas, world = null, worldPending = null;
   let started = false;  /* true once the first render has run, so the theme
                            switch knows the drawing helpers are ready */
 
@@ -446,8 +446,13 @@
 
   function ensureMap() {
     if (map) return;
-    map = L.map('map', { worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: false, attributionControl: false })
+    /* Everything is drawn on canvas: thousands of points as separate SVG shapes
+       made every filter click and every scroll slow. The points get a pane of
+       their own above the countries, so nothing has to be re-stacked. */
+    map = L.map('map', { preferCanvas: true, worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: false, attributionControl: false })
       .setView(HOME_VIEW[0], HOME_VIEW[1]);
+    map.createPane('points').style.zIndex = 450;
+    pointCanvas = L.canvas({ pane: 'points', padding: .3 });
     /* the page scrolls past the map now, so the wheel only zooms after a click on it */
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
@@ -493,7 +498,6 @@
         }
       }).addTo(map);
       base.bringToBack();
-      if (layer) layer.eachLayer(m => m.bringToFront());
     });
   }
   $('#reset-view').addEventListener('click', () => {
@@ -528,7 +532,6 @@
       if (!map.hasLayer(base)) { base.addTo(map); base.bringToBack(); }
     }
     if (!picked.length) {
-      if (layer) layer.eachLayer(m => m.bringToFront());
       fitTo(dataBounds(D.filter(match)));
       return;
     }
@@ -546,7 +549,6 @@
       /* with no outline for the country, the points still give the bounds */
       fitTo(feats.length ? borders.getBounds() : dataBounds(D.filter(match)));
       if (regions) regions.bringToFront();
-      if (layer) layer.eachLayer(m => m.bringToFront());
     });
   }
 
@@ -564,6 +566,7 @@
       const other = selId && !isSel;
       /* the other points fade but keep their colour, so the map never reads as all grey */
       const m = L.circleMarker([r.lat, r.lon], {
+        renderer: pointCanvas,
         radius: (3.5 + Math.min(n, 30) / 7) * (isSel ? 1.9 : 1),
         fillColor: color(r.yi),
         fillOpacity: other ? .3 : .9,
@@ -571,15 +574,14 @@
         opacity: other ? .4 : 1,
         weight: isSel ? 2 : 1
       });
-      const verdictLine = r.yi === null || r.yi === undefined ? t('tipNoES')
-        : t('tipES', { es: es(r.yi), word: t(r.yi > 0 ? 'tipBetter' : r.yi < 0 ? 'tipWorse' : 'tipSame') });
-      m.bindTooltip(
-        '<div class="tm">' + r.study + ', ' + term(r.country) + '</div>' +
-        '<div class="tv">' + t('tipVs', { practice: term(r.practice), comparator: term(r.comparator) }) + '</div>' +
-        '<div>' + term(r.outcomeDetail || r.outcome) + (r.measuredOn ? t('tipOn', { what: term(r.measuredOn) }) : '') + '</div>' +
-        '<div>' + verdictLine + '</div>',
-        { className: 'tip', direction: 'top', offset: [0, -3] }
-      );
+      m.bindTooltip(() => {
+        const verdictLine = r.yi === null || r.yi === undefined ? t('tipNoES')
+          : t('tipES', { es: es(r.yi), word: t(r.yi > 0 ? 'tipBetter' : r.yi < 0 ? 'tipWorse' : 'tipSame') });
+        return '<div class="tm">' + r.study + ', ' + term(r.country) + '</div>' +
+          '<div class="tv">' + t('tipVs', { practice: term(r.practice), comparator: term(r.comparator) }) + '</div>' +
+          '<div>' + term(r.outcomeDetail || r.outcome) + (r.measuredOn ? t('tipOn', { what: term(r.measuredOn) }) : '') + '</div>' +
+          '<div>' + verdictLine + '</div>';
+      }, { className: 'tip', direction: 'top', offset: [0, -3] });
       m.on('click', () => selectRow(r));
       m.addTo(layer);
       markers[r.id] = m;
@@ -663,7 +665,6 @@
         }
       }).addTo(map);
       if (borders) borders.bringToBack();
-      if (layer) layer.eachLayer(m => m.bringToFront());
     });
   }
 
@@ -957,9 +958,6 @@
     panel.style.top = (r.bottom + 4) + 'px';
   }
 
-  /* every row is shown; the cap only returns if a dataset far larger than
-     today's ever arrives, and then the footer says so */
-  const MAXROWS = 5000;
   const fmt = (c, r) => {
     const v = r[c.k];
     if (v === null || v === undefined || v === '') return '—';
@@ -970,8 +968,16 @@
     if (c.k === 'doi') return /^10\./.test(v) ? '<a href="https://doi.org/' + v + '" target="_blank" rel="noopener">' + v + '</a>' : v;
     return WORDS.includes(c.k) ? term(v) : v;
   };
+  /* Every comparison is in the table, but only the rows in view are in the
+     page: the reader scrolls through all of them and the browser holds a few
+     dozen. Before this the table alone was 86,000 cells, and each filter click
+     waited seconds for them to be laid out. Rows have one fixed height and the
+     columns one fixed width each, so the window can be placed by arithmetic. */
+  const ROW_H = 27;
+  const tableWrap = $('.tablewrap');
+  let tableRows = [], shown = { first: -1, last: -1 };
   function table(rows) {
-    const s = [...rows].sort((a, b) => {
+    tableRows = [...rows].sort((a, b) => {
       let A = a[sort.key], B = b[sort.key];
       if (A === null || A === undefined) return 1;
       if (B === null || B === undefined) return -1;
@@ -980,26 +986,45 @@
     thr.querySelectorAll('th[data-k]').forEach(th => {
       th.querySelector('.ar').textContent = th.dataset.k === sort.key ? (sort.dir > 0 ? ' ↑' : ' ↓') : '';
     });
-    /* the first cell carries the record's colour on its left edge; long text
-       is clipped by the stylesheet, so every text cell repeats itself as a
-       tooltip */
-    const tip = (c, v) => (c.num || c.k === 'doi') ? '' : ' title="' + String(v).replace(/"/g, '&quot;') + '"';
+    /* a width per column from its longest value, so the columns do not shift
+       as different rows scroll into view */
     const cols = shownCols();
-    $('#tbody').innerHTML = s.slice(0, MAXROWS).map(r =>
-      '<tr data-id="' + r.id + '">' +
+    const widths = cols.map((c, i) => {
+      let longest = 0;
+      for (const r of tableRows) { const v = r[c.k]; if (v !== null && v !== undefined) { const n = String(v).length; if (n > longest) longest = n; } }
+      const head = colName(c).length * 6.9 + 44;
+      return Math.round(Math.min(c.num ? 110 : 200, Math.max(head, longest * 6.4 + 18)) + (i === 0 ? 20 : 0));
+    });
+    $('#tcols').innerHTML = widths.map(w => '<col style="width:' + w + 'px">').join('');
+    tableWrap.querySelector('table').style.width = widths.reduce((a, w) => a + w, 0) + 'px';
+    $('#tbody').dataset.n = tableRows.length;
+    if (!selId) tableWrap.scrollTop = 0;
+    drawRows(true);
+    $('#t-note').textContent = t('rowsShown', { n: num(rows.length) });
+  }
+  function drawRows(force) {
+    const n = tableRows.length;
+    const first = Math.max(0, Math.floor(tableWrap.scrollTop / ROW_H) - 12);
+    const last = Math.min(n, first + Math.ceil(tableWrap.clientHeight / ROW_H) + 24);
+    if (!force && first === shown.first && last === shown.last) return;
+    shown = { first, last };
+    const cols = shownCols();
+    /* long text is clipped by the stylesheet, so every text cell repeats itself as a tooltip */
+    const tip = (c, v) => (c.num || c.k === 'doi') ? '' : ' title="' + String(v).replace(/"/g, '&quot;') + '"';
+    const pad = (rows) => rows > 0 ? '<tr class="pad" style="height:' + rows * ROW_H + 'px"><td colspan="' + cols.length + '"></td></tr>' : '';
+    $('#tbody').innerHTML = pad(first) + tableRows.slice(first, last).map(r =>
+      '<tr data-id="' + r.id + '"' + (r.id === selId ? ' class="sel"' : '') + '>' +
       cols.map((c, i) => { const v = fmt(c, r); return '<td class="' + (c.num ? 'v' : '') + '"' + tip(c, v) +
         (i === 0 ? ' style="--sw:' + color(r.yi) + '"' : '') + '>' + v + '</td>'; }).join('') + '</tr>'
-    ).join('');
-    $('#tbody').querySelectorAll('tr').forEach(tr => {
-      tr.addEventListener('click', e => {
-        if (e.target.closest('a')) return;   /* the DOI link is a link */
-        selectRow(rows.find(r => r.id === tr.dataset.id));
-      });
-    });
-    $('#t-note').textContent = rows.length > MAXROWS
-      ? t('rowsTruncated', { shown: num(MAXROWS), total: num(rows.length) })
-      : t('rowsShown', { n: num(rows.length) });
+    ).join('') + pad(n - last);
   }
+  tableWrap.addEventListener('scroll', () => requestAnimationFrame(() => drawRows(false)), { passive: true });
+  /* one listener for every row, present or future */
+  $('#tbody').addEventListener('click', e => {
+    if (e.target.closest('a')) return;   /* the DOI link is a link */
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) selectRow(tableRows.find(r => r.id === tr.dataset.id));
+  });
 
   function chips() {
     document.querySelectorAll('[data-chips]').forEach(box => {
@@ -1043,12 +1068,9 @@
   function selectRow(r) {
     if (!r) return;
     selId = r.id;
-    const wrap = $('.tablewrap');
-    document.querySelectorAll('#tbody tr').forEach(tr => {
-      const on = tr.dataset.id === r.id;
-      tr.classList.toggle('sel', on);
-      if (on && wrap) wrap.scrollTop = Math.max(0, tr.offsetTop - wrap.clientHeight / 2);
-    });
+    const at = tableRows.findIndex(x => x.id === r.id);
+    if (at >= 0) tableWrap.scrollTop = Math.max(0, at * ROW_H - tableWrap.clientHeight / 2);
+    drawRows(true);
     const badge = $('#sel-badge');
     if (badge) {
       badge.classList.add('on');
@@ -1065,7 +1087,7 @@
     selId = null;
     const badge = $('#sel-badge');
     if (badge) badge.classList.remove('on');
-    document.querySelectorAll('#tbody tr').forEach(tr => tr.classList.remove('sel'));
+    drawRows(true);
     /* back to the view for the current filters, not the spot the point zoomed to */
     if (map) { drawPoints(D.filter(match)); applyMapMode(); }
   }

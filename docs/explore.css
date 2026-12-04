@@ -241,3 +241,12 @@ td.v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
   body:has(#page-explore.on) .masthead{position:static}
   .toolbar{top:0}
 }
+/* only the rows in view are in the page (see table() in app.js): every row is
+   one height and every column one width, so the rest can be stood in for by
+   two spacer rows */
+.tablewrap table{table-layout:fixed;min-width:0}
+.tablewrap tbody tr{height:27px}
+.tablewrap tbody td{max-width:none;height:27px;padding-top:0;padding-bottom:0;line-height:26px}
+.tablewrap tbody tr.pad,.tablewrap tbody tr.pad:hover td{cursor:default;background:none}
+.tablewrap tbody tr.pad td{border:0;padding:0;box-shadow:none;position:static}
+.tablewrap thead th{overflow:hidden;text-overflow:ellipsis}

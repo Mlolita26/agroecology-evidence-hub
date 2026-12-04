@@ -416,3 +416,4 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
 .logos{align-items:center}
 /* a wide wordmark needs less height than a stacked one to carry the same weight */
 .logo img[alt="CIRAD"]{height:48px;padding:16px 20px}
+.logo img[alt^="CGIAR"]{height:58px;padding:0;border:0;background:none}
