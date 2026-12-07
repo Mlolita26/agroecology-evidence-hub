@@ -7,7 +7,8 @@
   --ink:#15161B; --ink-2:#43454F; --ink-3:#7A7C87;
   --paper:#F6F4EF; --panel:#FFFFFF; --wash:#EDEAE3;
   --rule:#15161B; --line:#DFDBD2; --line-2:#C5C0B4;
-  --geo-line:#A8A297; --geo-fill:#FFFFFF; --geo-line-dim:#D3CFC5; --geo-fill-dim:#F1EFE9;
+  --geo-line:#A8A297; --geo-fill:#FFFFFF; --geo-line-dim:#C6C1B6; --geo-fill-dim:#F1EFE9;
+  --geo-line-on:#1B191D;  /* outline of a country that has data: black, so it stands out in world view */
   --geo-hover:#DAD6CC; --geo-region:#B3ACA0;
   --glass:rgba(255,255,255,.82);
   /* Two typefaces. Inter for everything that is read or clicked; Source Serif 4
@@ -25,6 +26,7 @@
   --paper:#111216; --panel:#181A1F; --wash:#1E2026;
   --rule:#585B66; --line:#2A2D34; --line-2:#3C4048;
   --geo-line:#4E525C; --geo-fill:#22252B; --geo-line-dim:#2B2E35; --geo-fill-dim:#1A1C21;
+  --geo-line-on:#D5D7DD;
   --geo-hover:#3A3D45; --geo-region:#454953;
   --glass:rgba(24,26,31,.84);
 }

@@ -540,10 +540,14 @@
   function drawBase() {
     loadWorld().then(w => {
       if (!w || base) return;
-      const on = { color: cssVar('--geo-line'), weight: .7, fillColor: cssVar('--geo-fill'), fillOpacity: 1 };
+      const on = { color: cssVar('--geo-line-on'), weight: 1.1, fillColor: cssVar('--geo-fill'), fillOpacity: 1 };
       const off = { color: cssVar('--geo-line-dim'), weight: .5, fillColor: cssVar('--geo-fill-dim'), fillOpacity: 1 };
       const styleFor = (n) => (NAME2C[n] ? on : off);
-      base = L.geoJSON(w, {
+      /* countries with data are drawn last, so a neighbour's pale outline never
+         paints over their black one */
+      const hasData = f => (f.properties && NAME2C[f.properties.name]) ? 1 : 0;
+      const ordered = { type: 'FeatureCollection', features: [...w.features].sort((a, b) => hasData(a) - hasData(b)) };
+      base = L.geoJSON(ordered, {
         style: (f) => styleFor(f.properties && f.properties.name),
         onEachFeature: (f, l) => {
           const n = f.properties && f.properties.name;

@@ -87,7 +87,9 @@
 
 /* ---- map ---- */
 .mapstage{position:relative;min-width:0;border:1px solid var(--line)}
-#map{height:clamp(380px,58vh,600px);background:var(--wash);z-index:1}
+/* the map is where the information is: with the title above it, it takes the
+   whole window under the top bar and the filter bar */
+#map{height:clamp(420px,calc(100svh - var(--mh,60px) - var(--tb,60px) - 104px),900px);background:var(--wash);z-index:1}
 #map.plain{background:var(--wash)}
 .leaflet-container{font-family:var(--sans);background:var(--wash)}
 .leaflet-bar a{border-radius:0!important;color:var(--ink)!important;border-color:var(--line-2)!important;
