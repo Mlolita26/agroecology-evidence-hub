@@ -437,4 +437,4 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
 /* the site name on Home stays on one line: its size follows the width of the
    text column, so it never wraps and never overflows */
 .hero-txt{container-type:inline-size}
-.sitename{max-width:none;white-space:nowrap;font-size:34px;font-size:min(38px,calc(100cqw / 16.6))}
+.sitename{max-width:none;white-space:nowrap;font-size:38px;font-size:min(44px,calc(100cqw / 12.4))}
