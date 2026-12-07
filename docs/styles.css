@@ -443,3 +443,23 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
    justified column opens wide gaps. */
 #page-home .copy > p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 3}
 @media (max-width:560px){#page-home .copy > p{text-align:left;hyphens:manual;-webkit-hyphens:manual}}
+
+/* First view. On a desktop the opening banner of Home, Get involved and
+   Contact fills the window exactly, from under the top bar to the bottom
+   edge, whatever the screen size or browser zoom, so the first thing seen is
+   one complete picture and not the top slice of the next block.
+   Methodology and Contributors keep a short banner: they are reading pages,
+   and the text starting in view is the point. Phones are left alone. */
+@media (min-width:861px) and (min-height:520px){
+  :root{--first:calc(100svh - var(--mh,60px))}
+  .hero.tall .hero-in{min-height:calc(var(--first) - 1px)}
+  #submit-hero{min-height:var(--first)}
+  #page-contact .contact{min-height:var(--first);display:flex;align-items:center}
+  #page-contact .contact-in{width:100%;padding-top:clamp(20px,5svh,62px);padding-bottom:clamp(22px,5.5svh,70px)}
+}
+/* a short window: tighten the Contact form so it still fits in one view */
+@media (min-width:861px) and (min-height:520px) and (max-height:720px){
+  #page-contact .contact-form{padding:22px 34px 24px;gap:14px}
+  #page-contact .contact-form textarea{max-height:84px}
+  #page-contact .contact-grid{margin-top:30px;gap:20px 40px}
+}
