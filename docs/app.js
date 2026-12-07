@@ -517,6 +517,24 @@
   measureHead();
   window.addEventListener('resize', measureHead);
 
+  /* The data card is never taller than the room left under it in the window,
+     so its whole frame, bottom edge included, is always in view. If the window
+     is too short for its content, the content scrolls inside the frame. */
+  const dataCard = document.querySelector('.datacard');
+  function fitCard() {
+    if (!dataCard || !dataCard.offsetParent) return;
+    if (getComputedStyle(dataCard.parentElement).position !== 'sticky') { dataCard.style.maxHeight = ''; return; }
+    const room = window.innerHeight - dataCard.getBoundingClientRect().top - 14;
+    dataCard.style.maxHeight = Math.max(170, Math.round(room)) + 'px';
+  }
+  let fitQueued = false;
+  const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitCard(); }); };
+  window.addEventListener('scroll', queueFit, { passive: true });
+  window.addEventListener('resize', queueFit);
+  window.addEventListener('hashchange', () => setTimeout(fitCard, 60));
+  window.addEventListener('load', fitCard);
+  setTimeout(fitCard, 300);
+
   /* The map follows the Location filter: the world when nothing is ticked,
      otherwise the ticked countries lifted out, with their regional boundaries
      when there are only a few of them. */
