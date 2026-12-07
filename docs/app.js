@@ -69,7 +69,7 @@
 
   let sort = { key: 'yi', dir: -1 };
   let selId = null;
-  let map, layer, base, borders, regions, pointCanvas, world = null, worldPending = null;
+  let map, layer, base, borders, regions, world = null, worldPending = null;
   let started = false;  /* true once the first render has run, so the theme
                            switch knows the drawing helpers are ready */
 
@@ -446,13 +446,14 @@
 
   function ensureMap() {
     if (map) return;
-    /* Everything is drawn on canvas: thousands of points as separate SVG shapes
-       made every filter click and every scroll slow. The points get a pane of
-       their own above the countries, so nothing has to be re-stacked. */
+    /* Everything is drawn on one canvas: thousands of points as separate SVG
+       shapes made every filter click and every scroll slow. It has to be ONE
+       canvas: a second one laid over the countries for the points took every
+       mouse event, and the countries could no longer be hovered or clicked.
+       Points are added last, so they are drawn on top; restack() puts the
+       country layers back underneath whenever one of them is added later. */
     map = L.map('map', { preferCanvas: true, worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: false, attributionControl: false })
       .setView(HOME_VIEW[0], HOME_VIEW[1]);
-    map.createPane('points').style.zIndex = 450;
-    pointCanvas = L.canvas({ pane: 'points', padding: .3 });
     /* the page scrolls past the map now, so the wheel only zooms after a click on it */
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
@@ -463,7 +464,14 @@
     drawBase();
     applyMapMode();
     fitTo(dataBounds(D.filter(match)));
+    setTool(tool);
     new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
+  }
+  /* bottom to top: all countries, the picked countries, their regions, the points */
+  function restack() {
+    if (regions) regions.bringToBack();
+    if (borders) borders.bringToBack();
+    if (base) base.bringToBack();
   }
   function redrawMap() {
     if (!map) return;
@@ -473,6 +481,59 @@
     drawBase();
     render();
   }
+
+  /* Two tools for the mouse, chosen with the buttons on the map.
+     Select: a click on a country filters on it; holding the button down and
+     dragging draws a rectangle, and the map zooms into it.
+     Move: dragging moves the map, and a click on a country does nothing.
+     A finger does both at once, so touch screens have no tools. */
+  const mapEl = document.getElementById('map');
+  const TOUCH = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+  let tool = 'select', boxedAt = 0;
+  const canPick = () => TOUCH || tool === 'select';
+  /* the click that ends a drag also lands on whatever is under the pointer */
+  const justBoxed = () => Date.now() - boxedAt < 400;
+  function setTool(name) {
+    tool = name;
+    mapEl.classList.toggle('tool-select', !TOUCH && tool === 'select');
+    mapEl.classList.toggle('tool-move', !TOUCH && tool === 'move');
+    document.querySelectorAll('.maptools button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    if (map) { if (TOUCH || tool === 'move') map.dragging.enable(); else map.dragging.disable(); }
+  }
+  document.querySelectorAll('.maptools button').forEach(b => {
+    b.title = t(b.dataset.tool === 'select' ? 'toolSelect' : 'toolMove');
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', () => setTool(b.dataset.tool));
+  });
+  if (TOUCH) document.querySelector('.maptools').hidden = true;
+  mapEl.addEventListener('mousedown', e => {
+    if (TOUCH || tool !== 'select' || e.button !== 0 || !map || e.target.closest('.leaflet-control')) return;
+    const frame = mapEl.getBoundingClientRect();
+    const at = ev => [Math.max(0, Math.min(frame.width, ev.clientX - frame.left)), Math.max(0, Math.min(frame.height, ev.clientY - frame.top))];
+    const start = at(e);
+    let box = null, end = start;
+    const move = ev => {
+      end = at(ev);
+      if (!box && Math.hypot(end[0] - start[0], end[1] - start[1]) < 6) return;
+      if (!box) { box = document.createElement('div'); box.className = 'zoombox'; mapEl.appendChild(box); mapEl.classList.add('boxing'); map.closeTooltip && map.eachLayer(l => l.closeTooltip && l.closeTooltip()); }
+      box.style.left = Math.min(start[0], end[0]) + 'px';
+      box.style.top = Math.min(start[1], end[1]) + 'px';
+      box.style.width = Math.abs(end[0] - start[0]) + 'px';
+      box.style.height = Math.abs(end[1] - start[1]) + 'px';
+      ev.preventDefault();
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+      if (!box) return;
+      box.remove(); mapEl.classList.remove('boxing');
+      boxedAt = Date.now();
+      if (Math.abs(end[0] - start[0]) > 12 && Math.abs(end[1] - start[1]) > 12)
+        map.fitBounds(L.latLngBounds(map.containerPointToLatLng(start), map.containerPointToLatLng(end)), { maxZoom: 12 });
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
 
   const NAME2C = {};
   uniq('country').forEach(c => NAME2C[wname(c)] = c);
@@ -488,16 +549,16 @@
           const n = f.properties && f.properties.name;
           if (!n) return;
           const country = NAME2C[n];
-          l.bindTooltip(country ? t('clickToSelect', { name: term(country) }) : n, { className: 'tip', sticky: true });
+          l.bindTooltip(() => country ? (canPick() ? t('clickToSelect', { name: term(country) }) : term(country)) : n, { className: 'tip', sticky: true });
           /* grey, never pink: pink on this map means the practice did worse */
           l.on('mouseover', () => l.setStyle(country
             ? { weight: 1.2, color: cssVar('--ink-2'), fillColor: cssVar('--geo-hover') }
             : { weight: .8, color: cssVar('--geo-line') }));
           l.on('mouseout', () => l.setStyle(styleFor(n)));
-          if (country) l.on('click', () => { remember(); pick('location', [country]); syncBoxes(); render(); });
+          if (country) l.on('click', () => { if (!canPick() || justBoxed()) return; remember(); pick('location', [country]); syncBoxes(); render(); });
         }
       }).addTo(map);
-      base.bringToBack();
+      restack();
     });
   }
   $('#reset-view').addEventListener('click', () => {
@@ -547,7 +608,7 @@
     if (base) {
       /* a click removes nothing now, but a hover style can still be left behind */
       base.resetStyle();
-      if (!map.hasLayer(base)) { base.addTo(map); base.bringToBack(); }
+      if (!map.hasLayer(base)) { base.addTo(map); restack(); }
     }
     if (!picked.length) {
       fitTo(dataBounds(D.filter(match)));
@@ -563,10 +624,9 @@
         style: { color: cssVar('--ink-2'), weight: 1.2, fillColor: cssVar('--geo-fill'), fillOpacity: 1 },
         interactive: false
       }).addTo(map);
-      if (base) base.bringToBack();
+      restack();
       /* with no outline for the country, the points still give the bounds */
       fitTo(feats.length ? borders.getBounds() : dataBounds(D.filter(match)));
-      if (regions) regions.bringToFront();
     });
   }
 
@@ -584,7 +644,6 @@
       const other = selId && !isSel;
       /* the other points fade but keep their colour, so the map never reads as all grey */
       const m = L.circleMarker([r.lat, r.lon], {
-        renderer: pointCanvas,
         radius: (3.5 + Math.min(n, 30) / 7) * (isSel ? 1.9 : 1),
         fillColor: color(r.yi),
         fillOpacity: other ? .3 : .9,
@@ -600,7 +659,7 @@
           '<div>' + term(r.outcomeDetail || r.outcome) + (r.measuredOn ? t('tipOn', { what: term(r.measuredOn) }) : '') + '</div>' +
           '<div>' + verdictLine + '</div>';
       }, { className: 'tip', direction: 'top', offset: [0, -3] });
-      m.on('click', () => selectRow(r));
+      m.on('click', () => { if (!justBoxed()) selectRow(r); });
       m.addTo(layer);
       markers[r.id] = m;
     });
@@ -682,7 +741,7 @@
           l.on('mouseout', () => l.setStyle(st));
         }
       }).addTo(map);
-      if (borders) borders.bringToBack();
+      restack();
     });
   }
 

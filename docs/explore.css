@@ -250,3 +250,18 @@ td.v{font-family:var(--label);text-align:right;font-variant-numeric:tabular-nums
 .tablewrap tbody tr.pad,.tablewrap tbody tr.pad:hover td{cursor:default;background:none}
 .tablewrap tbody tr.pad td{border:0;padding:0;box-shadow:none;position:static}
 .tablewrap thead th{overflow:hidden;text-overflow:ellipsis}
+
+/* the two map tools, under the zoom buttons */
+.maptools{position:absolute;left:10px;top:86px;z-index:460;display:flex;flex-direction:column;border:1px solid var(--line-2);background:var(--panel)}
+.maptools[hidden]{display:none}
+.maptools button{width:32px;height:32px;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink-2);cursor:pointer}
+.maptools button + button{border-top:1px solid var(--line-2)}
+.maptools button svg{width:17px;height:17px;display:block}
+.maptools button:hover{color:var(--accent)}
+.maptools button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#map.tool-select,#map.tool-select .leaflet-grab{cursor:default;user-select:none;-webkit-user-select:none}
+#map.tool-select .leaflet-interactive{cursor:pointer}
+#map.tool-move,#map.tool-move .leaflet-interactive{cursor:grab}
+#map.tool-move .leaflet-dragging,#map.tool-move.leaflet-dragging .leaflet-interactive{cursor:grabbing}
+.zoombox{position:absolute;z-index:650;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none}
+#map.boxing .leaflet-tooltip-pane{display:none}

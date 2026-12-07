@@ -478,6 +478,8 @@ window.KH_UI = {
     rowsTruncated: 'Showing the first {shown} of {total} comparisons. Narrow the filters, or download your selection.',
     studiesShown: '{n} of {total} primary studies',
     clickToSelect: '{name}, click to select',
+    toolSelect: 'Select: click a country to filter on it, or hold the button down and drag to zoom into an area',
+    toolMove: 'Move: hold the button down and drag to move the map',
     oneHighlighted: 'One comparison highlighted, {country}, {practice}',
     tipVs: '{practice} vs {comparator}',
     tipOn: ', measured on {what}',
