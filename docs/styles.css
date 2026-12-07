@@ -438,3 +438,8 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
    text column, so it never wraps and never overflows */
 .hero-txt{container-type:inline-size}
 .sitename{max-width:none;white-space:nowrap;font-size:38px;font-size:min(44px,calc(100cqw / 12.4))}
+/* Home text is set flush on both sides; words may break with a hyphen so the
+   spaces between them stay even. Left-aligned again on phones, where a narrow
+   justified column opens wide gaps. */
+#page-home .copy > p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 3}
+@media (max-width:560px){#page-home .copy > p{text-align:left;hyphens:manual;-webkit-hyphens:manual}}
