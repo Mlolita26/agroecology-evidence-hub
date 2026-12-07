@@ -1,7 +1,7 @@
 /* ---- explore shell ---- */
 .explore{border-top:1px solid var(--line);border-bottom:1px solid var(--rule);background:var(--panel)}
 .x-head{padding:26px 22px 14px}
-.x-head h1{font-family:var(--display);font-size:clamp(28px,3.2vw,40px);font-weight:400;line-height:1.1;margin:0}
+.x-head h1{font-family:var(--display);font-size:clamp(25px,2.7vw,33px);font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0}
 .x-head p{margin:8px 0 0;font-size:15.5px;line-height:1.55;color:var(--ink-2);max-width:78ch}
 
 /* the filters stay at the top while the page scrolls, on every screen size */
@@ -9,10 +9,10 @@
   flex-wrap:wrap;padding:10px 22px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--rule)}
 .dds{display:flex;gap:7px;flex-wrap:wrap}
 .linkish{background:none;border:0;border-bottom:1px solid var(--line-2);padding:0;font:inherit;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  font-family:var(--label);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
   white-space:nowrap;color:var(--ink-2);cursor:pointer}
 .linkish:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.toolbar .back{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+.toolbar .back{font-family:var(--label);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
   background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);padding:5px 10px;cursor:pointer}
 .toolbar .back:hover{background:var(--accent);color:#fff}
 .toolbar .back[hidden]{display:none}
@@ -28,7 +28,7 @@
 .dd > button:hover{border-color:var(--accent)}
 .dd.open > button{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .dd.active > button{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 30%,var(--panel))}
-.dd > button .dl-name{font-family:var(--mono);color:var(--accent);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.dd > button .dl-name{font-family:var(--label);color:var(--accent);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .dd > button .dl-val{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd > button .car{color:var(--accent);font-size:9px}
 .dd .pop{display:none;position:absolute;top:calc(100% + 4px);left:0;width:310px;max-height:min(440px,62vh);
@@ -45,7 +45,7 @@
 .opt input:checked{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--panel)}
 /* some, not all, of what sits under this box is ticked */
 .opt input:indeterminate{background:linear-gradient(var(--accent),var(--accent)) center/6px 2px no-repeat var(--panel);border-color:var(--accent)}
-.opt .c{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.opt .c{margin-left:auto;font-family:var(--label);font-size:11px;color:var(--ink-3)}
 
 /* a filter is a tree: a caret opens a group, a tick on the group takes everything under it */
 .tree .trow{display:flex;align-items:center}
@@ -59,7 +59,7 @@
 
 .chips{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
 .chips:empty{display:none}
-.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--label);font-size:11px;
   padding:3px 8px;border:1px solid var(--accent);color:var(--ink);background:var(--accent-soft)}
 .chip button{background:none;border:0;padding:0;cursor:pointer;color:var(--ink-2);font-size:11px;line-height:1}
 .chip button:hover{color:var(--accent)}
@@ -70,16 +70,16 @@
 .x-main{min-width:0}
 .x-sec{padding:26px 0 6px;scroll-margin-top:calc(var(--mh,78px) + var(--tb,60px) + 8px)}
 .x-sec + .x-sec{border-top:1px solid var(--line);margin-top:22px}
-.x-sec h2{font-family:var(--display);font-size:24px;font-weight:400;line-height:1.2;margin:0}
+.x-sec h2{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0}
 .x-sub{margin:4px 0 14px;font-size:14px;color:var(--ink-3)}
 .x-side{position:sticky;top:calc(var(--mh,78px) + var(--tb,60px) + 16px);padding-top:26px}
 .datacard{border:1px solid var(--rule);background:var(--paper);padding:18px 18px 16px}
-.datacard h3{font-family:var(--display);font-size:19px;font-weight:400;margin:0 0 8px}
+.datacard h3{font-family:var(--display);font-size:17px;font-weight:600;margin:0 0 8px}
 .datacard p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:var(--ink-2)}
 .more{display:inline-block;font-size:13.5px;color:var(--accent);border-bottom:1px solid transparent;text-decoration:none}
 .more:hover{border-bottom-color:var(--accent)}
 .dc-lbl{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
-.dc-n{display:block;font-family:var(--display);font-size:38px;font-weight:400;line-height:1.1;color:var(--ink);margin-bottom:10px}
+.dc-n{display:block;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--ink);margin-bottom:10px}
 .btn.dl{display:flex;width:100%;justify-content:center;gap:6px;margin-bottom:8px;font-size:13.5px;font-weight:600;padding:11px 12px;text-align:center}
 .datacard .btn.dl:not(.ghost){background:var(--accent);border-color:var(--accent);color:#fff}
 .datacard .btn.dl:not(.ghost):hover{background:var(--ink);border-color:var(--ink)}
@@ -101,13 +101,13 @@
 
 .mapctl{position:absolute;right:12px;top:12px;z-index:460;display:flex;flex-direction:column;gap:6px}
 .mapctl button{background:var(--glass);backdrop-filter:blur(5px);border:1px solid var(--rule);
-  color:var(--ink);font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink);font-family:var(--label);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
   padding:8px 11px;cursor:pointer;white-space:nowrap}
 .mapctl button:hover{border-color:var(--accent);color:var(--accent)}
 
 .selbadge{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:470;display:none;
   align-items:center;gap:9px;background:var(--glass);backdrop-filter:blur(5px);
-  border:1px solid var(--rule);padding:7px 10px;font-family:var(--mono);font-size:10.5px;
+  border:1px solid var(--rule);padding:7px 10px;font-family:var(--label);font-size:10.5px;
   letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
 .selbadge.on{display:flex}
 .selbadge button{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-transform:uppercase}
@@ -119,12 +119,12 @@
 .key-bar{width:300px;max-width:100%}
 .key-n{display:block;text-align:center;font-size:12px;color:var(--ink-3);margin-top:2px}
 .key-pts{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);padding-top:2px}
-.key-pts b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.key-pts b{font-family:var(--label);font-weight:600;color:var(--ink)}
 .key-pts .pt{display:inline-block;border-radius:50%;background:var(--ink-3)}
 .key-pts .pt.s{width:6px;height:6px}.key-pts .pt.m{width:10px;height:10px}.key-pts .pt.l{width:15px;height:15px}
 .ramp{display:flex;align-items:center;gap:0;width:100%}
 .ramp i{flex:1;height:11px;display:block}
-.ramp-lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
+.ramp-lab{display:flex;justify-content:space-between;font-family:var(--label);font-size:10.5px;
   color:var(--ink-3);margin-top:4px}
 .ramp-lab.words{font-family:var(--sans);font-size:12.5px;color:var(--ink-2)}
 /* an empty cell is hatched, so "no comparisons" never looks like "no difference" */
@@ -132,13 +132,13 @@
 .nocell{display:inline-block;width:26px;height:16px;border:1px solid var(--line-2)}
 
 /* ---- summary ---- */
-p[data-readout]{margin:0 0 16px;font-family:var(--display);font-size:20px;line-height:1.4;color:var(--ink);text-wrap:pretty;max-width:80ch}
+p[data-readout]{margin:0 0 16px;font-size:16px;line-height:1.55;color:var(--ink);text-wrap:pretty;max-width:80ch}
 /* the highlight is ink, not accent: accent pink is the colour of "worse" */
 p[data-readout] b{font-weight:500;color:var(--ink)}
 .sum-caption{margin:12px 0 10px;font-size:13.5px;line-height:1.55;color:var(--ink-3);max-width:78ch}
 
 .heat{overflow:auto;border:1px solid var(--line);max-height:560px}
-.heat table{border-collapse:separate;border-spacing:0;font-family:var(--mono);width:100%}
+.heat table{border-collapse:separate;border-spacing:0;font-family:var(--label);width:100%}
 .heat th{position:sticky;top:0;z-index:3;background:var(--panel);font-weight:400;font-size:10.5px;
   letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);
   padding:7px 8px;text-align:center;white-space:nowrap;cursor:pointer}
@@ -176,7 +176,7 @@ thead th .cf:hover,thead th.filtered .cf,thead th.filtered .hl{color:var(--accen
 thead th.filtered .hl{font-weight:600}
 .colfilter{display:none;position:fixed;z-index:950;width:270px;max-height:380px;overflow:auto;background:var(--panel);
   border:1px solid var(--rule);box-shadow:5px 5px 0 var(--accent-soft);padding:8px}
-.colfilter .cf-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;
+.colfilter .cf-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--label);font-size:10.5px;
   letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
 .colfilter .cf-head b{font-weight:600}
 .colfilter .x{background:none;border:0;cursor:pointer;color:var(--ink-3);font-size:13px;line-height:1}
@@ -184,16 +184,16 @@ thead th.filtered .hl{font-weight:600}
 .colfilter input.search,.colfilter .cf-range input{width:100%;padding:6px 8px;font:inherit;font-size:12.5px;
   border:1px solid var(--line);background:var(--wash);color:var(--ink);margin-bottom:6px;border-radius:0}
 .colfilter input:focus{outline:none;border-color:var(--ink-2)}
-.colfilter .cf-range label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.colfilter .cf-range label{display:block;font-family:var(--label);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
 .cf-links{display:flex;gap:10px;margin:0 0 6px}
-.cf-links button{background:none;border:0;padding:0;font-family:var(--mono);font-size:10px;letter-spacing:.05em;
+.cf-links button{background:none;border:0;padding:0;font-family:var(--label);font-size:10px;letter-spacing:.05em;
   text-transform:uppercase;color:var(--accent);cursor:pointer}
 .tablewrap{overflow:auto;max-height:620px;border:1px solid var(--line)}
 /* compact type, long text clipped (the full text is the cell's tooltip), and
    the table as wide as it needs to be, scrolling sideways */
 .tablewrap table{width:max-content;min-width:100%;border-collapse:collapse;font-size:11.5px}
 .tablewrap thead th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;padding:6px 8px;
-  border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;
+  border-bottom:1px solid var(--rule);font-family:var(--label);font-size:9.5px;letter-spacing:.05em;
   text-transform:uppercase;color:var(--ink-3);cursor:pointer;white-space:nowrap;font-weight:400}
 .tablewrap thead th:hover{color:var(--ink)}
 .tablewrap thead th .ar{color:var(--accent)}
@@ -204,7 +204,7 @@ thead th.filtered .hl{font-weight:600}
 /* opaque, because the first column is sticky and a translucent fill would show
    the scrolled cells through it */
 .tablewrap tbody tr.sel td{background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink)}
-td.v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+td.v{font-family:var(--label);text-align:right;font-variant-numeric:tabular-nums}
 /* the study stays put while the rest scrolls, and its left edge carries the
    record's colour */
 .tablewrap thead th:first-child,.tablewrap tbody td:first-child{position:sticky;left:0;background:var(--panel);padding-left:26px;
@@ -215,7 +215,7 @@ td.v{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 .tablewrap tbody tr.sel td:first-child{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 .tablewrap tbody td a{color:var(--ink);border-bottom:1px solid var(--line-2);text-decoration:none}
 .tablewrap tbody td a:hover{border-bottom-color:var(--accent)}
-.tfoot{padding:10px 0;font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-3)}
+.tfoot{padding:10px 0;font-family:var(--label);font-size:11px;letter-spacing:.03em;color:var(--ink-3)}
 
 @media (max-width:1100px){
   /* one column: the data card moves above the map, laid out flat */

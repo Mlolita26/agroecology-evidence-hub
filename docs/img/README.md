@@ -65,3 +65,10 @@ replace that text in index.html when the credit is known.
 
 `logos/alliance.png` and `logos/cirad.png` were trimmed and resized from the files Lolita downloaded on
 4 Dec 2026. The CGIAR Multifunctional Landscapes Science Program is still shown as text: no logo file yet.
+
+## Logos
+
+`logos/alliance.png` and `logos/cirad.png` had a white background, removed on
+7 Dec 2026 (white and the soft edge made see-through, colours left solid).
+`logos/alliance-dark.png` is the same Alliance logo with its black lettering
+turned white; the dark theme swaps it in through `styles.css`.

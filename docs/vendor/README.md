@@ -20,7 +20,7 @@ version, fetch the new one and replace the file whole.
 | `leaflet.js`, `leaflet.css`, `images/` | the map | 1.9.4 | unpkg.com/leaflet@1.9.4/dist/ |
 | `topojson-client.min.js` | unpacks the country shapes | 3.1.0 | unpkg.com/topojson-client@3 |
 | `countries-110m.json` | world country outlines | world-atlas 2.0.2 | unpkg.com/world-atlas@2/countries-110m.json |
-| `fonts.css`, `fonts/` | Instrument Serif, Archivo, Spline Sans Mono | — | fonts.googleapis.com, then the woff2 files |
+| `fonts.css`, `fonts/` | Source Serif 4, Inter | — | fonts.googleapis.com, then the woff2 files |
 | `adm1/` | regions inside each country | geoBoundaries gbOpen | see below |
 
 The five PNGs in `images/` belong to Leaflet and are named in `leaflet.css`.
@@ -56,7 +56,7 @@ These are other people's work, under their own terms.
 
 - Leaflet, topojson-client, world-atlas: BSD 2-Clause / ISC. Free to
   redistribute, which is what keeping a copy here does.
-- Instrument Serif, Archivo, Spline Sans Mono: SIL Open Font License 1.1.
+- Source Serif 4, Inter: SIL Open Font License 1.1.
   Free to bundle and serve.
 - geoBoundaries gbOpen: CC BY 4.0. Credited on the about page. If you add
   countries, the credit still covers them.
