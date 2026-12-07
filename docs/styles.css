@@ -84,6 +84,13 @@ nav.main a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:0;
 .hero-art{position:relative;margin:0;border-left:1px solid var(--line);
   min-height:320px;background:var(--wash);overflow:hidden}
 .hero.tall .hero-art{min-height:400px}
+/* the photograph runs to the right edge of the window, past the text column's
+   margin; the width is measured on the band itself so a scrollbar is not counted */
+.hero{container-type:inline-size;overflow:hidden}
+@media (min-width:861px){
+  .hero-art{margin-right:calc(-26px - max(0px, (100vw - 1240px) / 2));
+    margin-right:calc(-26px - max(0px, (100cqw - 1240px) / 2))}
+}
 .hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* drop a photograph in with data-photo="img/about.jpg"; see docs/img/README.md */
 .hero-art.photo{background-size:cover;background-position:center}
@@ -411,9 +418,12 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
 #page-home .card span{font-size:15px}
 @media (max-width:560px){#page-home .card{grid-template-columns:34px minmax(0,1fr)} #page-home .card span{grid-column:2}}
 
-/* partner logos sit on white tiles, so they read the same in the dark theme */
-.logo img{height:74px;background:#fff;padding:10px 16px;border:1px solid var(--line);box-sizing:content-box}
+/* partner logos have no background of their own and sit straight on the page;
+   only the dark theme gives them a white tile, because their dark lettering
+   would disappear on a dark page */
+.logo img{height:74px;padding:10px 16px;box-sizing:content-box}
+[data-theme="dark"] .logo img{background:#fff}
 .logos{align-items:center}
 /* a wide wordmark needs less height than a stacked one to carry the same weight */
 .logo img[alt="CIRAD"]{height:48px;padding:16px 20px}
-.logo img[alt^="CGIAR"]{height:58px;padding:0;border:0;background:none}
+.logo img[alt^="CGIAR"],[data-theme="dark"] .logo img[alt^="CGIAR"]{height:58px;padding:0;background:none}
