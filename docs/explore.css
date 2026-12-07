@@ -87,9 +87,7 @@
 
 /* ---- map ---- */
 .mapstage{position:relative;min-width:0;border:1px solid var(--line)}
-/* the map is where the information is: with the title above it, it takes the
-   whole window under the top bar and the filter bar */
-#map{height:clamp(420px,calc(100svh - var(--mh,60px) - var(--tb,60px) - 104px),900px);background:var(--wash);z-index:1}
+#map{height:420px;background:var(--wash);z-index:1}
 #map.plain{background:var(--wash)}
 .leaflet-container{font-family:var(--sans);background:var(--wash)}
 .leaflet-bar a{border-radius:0!important;color:var(--ink)!important;border-color:var(--line-2)!important;
@@ -267,3 +265,19 @@ td.v{font-family:var(--label);text-align:right;font-variant-numeric:tabular-nums
 #map.tool-move .leaflet-dragging,#map.tool-move.leaflet-dragging .leaflet-interactive{cursor:grabbing}
 .zoombox{position:absolute;z-index:650;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none}
 #map.boxing .leaflet-tooltip-pane{display:none}
+
+/* Explore, first view on a desktop: the page title, the filters, the map title
+   and the whole map fit in the window with no scrolling. The header is kept
+   compact to leave the map as much room as possible, and the map takes what is
+   left (--maptop is measured in app.js). */
+@media (min-width:1101px){
+  .x-head{padding:14px 22px 10px}
+  .x-head h1{font-size:clamp(23px,2.2vw,29px)}
+  .x-head p{margin-top:4px;max-width:none;font-size:14.5px}
+  #sec-map{padding-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+  #sec-map > .x-sub{margin:0}
+  #sec-map > .mapstage{flex:0 0 100%;margin-top:10px}
+  #sec-map > *:not(h2):not(.x-sub){flex:0 0 100%}
+  #map{height:clamp(300px,calc(100svh - var(--maptop,250px) - 14px),900px)}
+  .x-side{padding-top:14px}
+}

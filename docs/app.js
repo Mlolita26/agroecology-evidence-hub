@@ -210,7 +210,7 @@
     if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 60); else window.scrollTo(0, 0);
     measureHead();
     /* the map only has a size once its page is shown, so fit it then */
-    if (p === 'explore') { ensureMap(); setTimeout(() => { map.invalidateSize(); applyMapMode(); }, 80); }
+    if (p === 'explore') { ensureMap(); measureHead(); setTimeout(() => { measureHead(); map.invalidateSize(); applyMapMode(); }, 80); }
   }
   window.addEventListener('hashchange', route);
 
@@ -578,6 +578,11 @@
     const mh = document.querySelector('.masthead'), tb = document.querySelector('.toolbar');
     if (mh) document.documentElement.style.setProperty('--mh', mh.offsetHeight + 'px');
     if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px');
+    /* where the map starts when the page is at the top: the stylesheet gives the
+       map whatever is left of the window below that, so the page title, the
+       filters, the map title and the whole map are in view without scrolling */
+    const mp = document.getElementById('map');
+    if (mp && mp.offsetParent) document.documentElement.style.setProperty('--maptop', Math.round(mp.getBoundingClientRect().top + window.scrollY) + 'px');
   }
   measureHead();
   window.addEventListener('resize', measureHead);
