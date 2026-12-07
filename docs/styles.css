@@ -290,7 +290,7 @@ body:has(#page-involved.on) footer{margin-top:0}
   max-width:1240px;margin:28px auto 0;padding:22px 26px;background:var(--accent-soft);
   border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--ink);text-decoration:none}
 .band:hover{border-color:var(--accent)}
-.band-say{font-size:clamp(15.5px,1.4vw,18px);line-height:1.5;max-width:56ch}
+.band-say{font-family:var(--display);font-weight:600;letter-spacing:-.005em;font-size:clamp(17px,1.6vw,21px);line-height:1.4;max-width:72ch}
 .band .btn{font-size:15px;padding:12px 22px;font-weight:600;background:var(--accent);border-color:var(--accent);color:#fff}
 @media (max-width:860px){.band{margin:18px 16px 0}}
 
@@ -433,3 +433,8 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
 /* a wide wordmark needs less height than a stacked one to carry the same weight */
 .logo img[alt="CIRAD"]{height:48px;padding:16px 20px}
 .logo img[alt^="CGIAR"]{height:58px;padding:0;background:none}
+
+/* the site name on Home stays on one line: its size follows the width of the
+   text column, so it never wraps and never overflows */
+.hero-txt{container-type:inline-size}
+.sitename{max-width:none;white-space:nowrap;font-size:34px;font-size:min(38px,calc(100cqw / 16.6))}
