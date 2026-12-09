@@ -437,7 +437,8 @@
        so a corner under it is acceptable. maxZoom matters: a selection whose
        points all share one site has bounds with no area, and without a ceiling
        Leaflet zooms in without limit and the map goes blank. */
-    map.fitBounds(bounds, { paddingTopLeft: [14, 14], paddingBottomRight: [14, 28], maxZoom: 9 });
+    /* more room on the left: the zoom and tool buttons sit there */
+    map.fitBounds(bounds, { paddingTopLeft: [58, 14], paddingBottomRight: [14, 28], maxZoom: 9 });
   }
   function dataBounds(rows) {
     const pts = (rows && rows.length ? rows : D).map(r => [r.lat, r.lon]);

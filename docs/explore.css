@@ -278,7 +278,10 @@ td.v{font-family:var(--label);text-align:right;font-variant-numeric:tabular-nums
   #sec-map > .x-sub{margin:0}
   #sec-map > .mapstage{flex:0 0 100%;margin-top:10px}
   #sec-map > *:not(h2):not(.x-sub){flex:0 0 100%}
-  #map{height:clamp(300px,calc(100svh - var(--maptop,250px) - 14px),900px)}
+  /* as tall as the window allows once the map title sits under the filter bar
+     (one short scroll from the top of the page), and never taller than half
+     its width, the natural shape of a world map */
+  #map{height:clamp(360px,min(calc(100svh - var(--mh,60px) - var(--tb,60px) - 62px),50vw),1000px)}
   .x-side{padding-top:14px}
 }
 
