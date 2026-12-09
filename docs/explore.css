@@ -281,3 +281,20 @@ td.v{font-family:var(--label);text-align:right;font-variant-numeric:tabular-nums
   #map{height:clamp(300px,calc(100svh - var(--maptop,250px) - 14px),900px)}
   .x-side{padding-top:14px}
 }
+
+/* One column on every screen (Lolita, 9 Dec 2026): the map, the summary and
+   the table take the full width, and the "About this data" card closes the
+   page, laid out flat: the explanation on the left, the count and the two
+   downloads on the right. This replaces the card that rode beside the blocks. */
+.x-body{grid-template-columns:minmax(0,1fr)}
+.x-side{position:static;order:0;padding-top:26px;margin-top:22px;border-top:1px solid var(--line)}
+.datacard{max-height:none!important;overflow:visible}
+@media (min-width:701px){
+  .datacard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);grid-auto-flow:dense;gap:0 36px;padding:22px 26px 20px}
+  .datacard > *{grid-column:2}
+  .datacard > h3{grid-column:1;grid-row:1}
+  .datacard > p:first-of-type{grid-column:1;grid-row:2;max-width:70ch;font-size:14.5px}
+  .datacard > .more:first-of-type{grid-column:1;grid-row:3;justify-self:start;align-self:start}
+  .datacard > .more:last-of-type{justify-self:start}
+  .dc-lbl{margin-top:0;padding-top:0;border-top:0}
+}
