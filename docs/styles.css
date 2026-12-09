@@ -465,3 +465,16 @@ footer .f-in{max-width:1240px;margin:0 auto;padding:0 26px;display:flex;gap:20px
   #page-contact .contact-form textarea{max-height:84px}
   #page-contact .contact-grid{margin-top:30px;gap:20px 40px}
 }
+
+/* The four domains on Home: no icons. The rows step through one colour, from
+   the palest tint for the first to the strongest for the last, with a bar of
+   the same step at the left edge. Text keeps its ink colour on every row. */
+#page-home .cards{border:0;background:none}
+#page-home .card{grid-template-columns:170px minmax(0,1fr);padding:15px 20px 15px 22px;border:0;border-bottom:2px solid var(--paper);
+  border-left:5px solid color-mix(in srgb,var(--accent) var(--step),var(--panel));
+  background:color-mix(in srgb,var(--accent) calc(var(--step) / 3.4),var(--panel))}
+#page-home .card:nth-child(1){--step:34%}
+#page-home .card:nth-child(2){--step:56%}
+#page-home .card:nth-child(3){--step:78%}
+#page-home .card:nth-child(4){--step:100%}
+@media (max-width:560px){#page-home .card{grid-template-columns:minmax(0,1fr)} #page-home .card span{grid-column:1}}
