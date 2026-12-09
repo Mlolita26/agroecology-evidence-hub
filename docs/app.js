@@ -453,7 +453,9 @@
        mouse event, and the countries could no longer be hovered or clicked.
        Points are added last, so they are drawn on top; restack() puts the
        country layers back underneath whenever one of them is added later. */
-    map = L.map('map', { preferCanvas: true, worldCopyJump: false, minZoom: 1.5, maxZoom: 12, scrollWheelZoom: false, attributionControl: false })
+    /* zoomSnap: the map has no image tiles, so it can stop at any zoom and fit
+       the data to the frame exactly instead of dropping to the next whole level */
+    map = L.map('map', { preferCanvas: true, worldCopyJump: false, minZoom: 1.5, maxZoom: 12, zoomSnap: .1, scrollWheelZoom: false, attributionControl: false })
       .setView(HOME_VIEW[0], HOME_VIEW[1]);
     /* the page scrolls past the map now, so the wheel only zooms after a click on it */
     map.on('click', () => map.scrollWheelZoom.enable());
